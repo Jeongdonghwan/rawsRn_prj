@@ -93,7 +93,7 @@ if (form) form.addEventListener('submit', async e => {
 });
 
 
-// 히어로 영상: 1번 밤하늘(v4) 끝나면 2번 노을 하늘(v5), 다시 1번… 반복
+// 히어로 영상: 1번 노을 하늘(v5) 끝나면 2번 밤하늘(v4), 다시 1번… 반복
 // 4·5번은 PC 1080p 고화질, 휴대폰(760px 이하)은 가벼운 720p(-m)
 // 확인용: ?vid=4|5 (한 영상만 반복), 1~3 이전 시안, a 기존 낮/밤 영상
 window.heroVid = () => {
@@ -103,8 +103,8 @@ window.heroVid = () => {
   const set = n => { v.poster = 'img/n/hero-v' + n + '.webp'; v.src = 'video/hero-v' + n + (n > 3 && innerWidth <= 760 ? '-m' : '') + '.mp4'; v.play().catch(() => {}); };
   v.dataset.p ||= v.getAttribute('poster');
   v.loop = c !== 't';
-  v.onended = c === 't' ? () => set(v.src.includes('hero-v4') ? 5 : 4) : null;
-  if (c === 't') set(4);
+  v.onended = c === 't' ? () => set(v.src.includes('hero-v5') ? 4 : 5) : null;
+  if (c === 't') set(5);
   else if (c === 'a') { v.poster = v.dataset.p; v.src = (h >= 18 || h < 6) ? v.dataset.night : v.dataset.day; }
   else set(c);
 };

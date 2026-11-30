@@ -1,6 +1,6 @@
 """메인 static/index.html + consult.html + profile.html 조립: src/b.html 기반 + src/c.html 블록.
 실행: python build_final.py (build_pages.py 다음에)"""
-import re, os
+import re, os, json
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 rd = lambda f: open(os.path.join(R, f), encoding="utf-8").read()
 src = lambda f: open(os.path.join(R, "..", "src", f), encoding="utf-8").read()
@@ -16,7 +16,12 @@ QUICK = """<div class="quick">
 def quick(s):  # 우측 플로팅: 전화(번호) + 카톡·간편상담 + TOP. 모든 페이지 공통
     i, j = s.find('<div class="quick">'), s.find('<div class="mbar">')
     return s if i < 0 else s[:i] + QUICK + s[j:]
-wr = lambda f, s: open(os.path.join(R, f), "w", encoding="utf-8").write(quick(s))
+def fmap(s):  # 하단 사이트맵(센터·세부 분야 전체). 모든 페이지 공통, 다시 실행해도 한 번만
+    s = re.sub(r'    <nav class="smap".*?</nav>\n', "", s, flags=re.S)
+    s = re.sub(r'    <div class="top">\s*<div class="ctas">.*?\n    </div>\n', "", s, flags=re.S)
+    a = s.index('<div class="wrap">', s.index("<footer>")) + 19
+    return s[:a] + SMAP + s[a:]
+wr = lambda f, s: open(os.path.join(R, f), "w", encoding="utf-8").write(fmap(quick(s)))
 B, C, T = src("b.html"), src("c.html"), rd("cases.html")
 
 def sec(src, key, tag="section"):
@@ -182,16 +187,25 @@ AREAS = [
     ("LABOR &amp; EMPLOYMENT LAW", "노무소송", "practice.html", "M4 14a8 8 0 0 1 16 0zM2 14h20M12 6V4M9 18h6",
      ["노동·산재", "중대재해"]),
 ]
-toggle = "const o=this.parentNode.classList.toggle('open');this.setAttribute('aria-expanded',o);this.firstChild.textContent=o?'접기':'전체 보기'"
+FIELDS = json.load(open(os.path.join(R, "..", "src", "fields.json"), encoding="utf-8"))
+FBY = {d["slug"]: d for d in FIELDS}
+nm_of = lambda ko: ko.replace("소송", "").replace(" 및 이혼", "·이혼")
+SMAP = ('    <nav class="smap" aria-label="전체 분야"><a class="h main" href="./">로펌 알엠 대표사이트</a>'
+        + "".join(f'<a class="h" href="{GK[ko]}/index.html">{nm_of(ko)}센터</a>' + "".join(f'<a href="{page(it)}">{it}</a>' for it in items) for en, ko, href, ico, items in AREAS)
+        + '<a class="h" href="profile.html">대표변호사</a><a class="h" href="cases.html">업무사례</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a></nav>' + NL)
+def rows(it):  # 세부 분야 하나 = 펼침 상자. 안의 줄 = 상세 페이지의 번호 절 (제목 앞 키워드는 뗌)
+    d = FBY[SLUG[it]]
+    cut_ = lambda h2: re.sub("^" + re.escape(d["kw"]) + r"\s*[:—,]\s*", "", h2).replace("&", "&amp;")
+    return (f'<details name="pr-acc"><summary>{it}<b></b></summary><ul>'
+            + "".join(f'<li><a href="{page(it)}#s{i}">{cut_(x["h2"])}<i></i></a></li>' for i, x in enumerate(d["sections"], 1))
+            + f'<li><a class="all" href="{page(it)}">{it} 전체 보기<i></i></a></li></ul></details>')
 areas = ('  <section class="f-areas" id="areas">' + NL + '    <div class="wrap">' + NL
-         + '      <nav class="ctr reveal"><span>센터 바로 이동</span>' + "".join(f'<a href="{GK[ko]}/index.html">{ko.replace("소송", "").replace(" 및 이혼", "·이혼")}센터</a>' for en, ko, href, ico, items in AREAS) + '</nav>' + NL
          + '      <div class="box"><div class="grid">' + NL
-         + "".join(f'        <div class="ar reveal"><div class="top"><i>{n:02d}</i><div><small>{en}</small><h3>{ko}</h3></div><a class="go" href="{GK[ko]}/index.html" aria-label="{ko} 센터로 이동"><span>센터 보기</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><ul>'
-                   + "".join(f'<li><a href="{page(it)}">{it}<b></b></a></li>' for it in items) + '</ul></div>' + NL
-                   for n, (en, ko, href, ico, items) in enumerate(AREAS, 1))
-         + f'      </div><button class="more" type="button" aria-expanded="false" onclick="{toggle}"><span>전체 보기</span><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>' + NL
-         + '      PCARDS' + NL
-         + '    </div>' + NL + '  </section>')
+         + "".join(f'        <div class="ar reveal" id="{GK[ko]}"><div class="top"><div><small>{en}</small><h3>{nm_of(ko)}</h3></div><a class="go" href="{GK[ko]}/index.html">센터 바로가기 →</a></div>'
+                   + "".join(rows(it) for it in items) + '</div>' + NL
+                   for en, ko, href, ico, items in AREAS)
+         + '      </div></div>' + NL + '    </div>' + NL + '  </section>')
+areas = areas.replace('<details name="pr-acc">', '<details name="pr-acc" open>', 1)  # 첫 상자는 펼쳐 둠
 # 업무분야 사진 카드 시안 (의뢰인 참고 파일 마지막.html = A, fullscreen.html = B). 제목 → 센터, 세부 항목 → 상세 페이지
 GIMG = {"corporate": "img/s-hall.webp", "criminal": "img/n/criminal.webp", "civil": "img/n/justice-statue.webp",
         "family": "img/s-family.webp", "admin": "img/n/city-dusk.webp", "labor": "img/n/labor-shake.webp"}
@@ -201,28 +215,19 @@ PDESC = {"corporate": "상장기업 법률자문과 M&amp;A, 공정거래, 기�
          "family": "이혼·재산분할·양육권·상속. 의뢰인과 자녀의 내일을 먼저 생각합니다.",
          "admin": "영업정지·면허취소 같은 처분에 대한 행정심판과 행정소송. 조세·학교폭력·외국인 사건까지.",
          "labor": "부당해고·임금체불·산재·중대재해. 노사관계 분쟁 자문 경험으로 근로자와 사업주 양쪽을 압니다."}
-def pcard(en, ko, items, b):
-    k, nm = GK[ko], ko.replace("소송", "").replace(" 및 이혼", "·이혼")
-    subs = '<ul class="subs">' + "".join(f'<li><a href="{page(it)}">{it}</a></li>' for it in items) + '</ul>'
-    t = f'<small>{en}</small><h3><a href="{k}/index.html" title="{nm} 센터로 이동">{nm}<span class="to">센터 사이트 →</span></a></h3><p>{PDESC[k]}</p>'
-    return (f'<article class="pc" tabindex="0" style="background-image:url({GIMG[k]})"><div class="tx">{t}'
-            + (f'</div>{subs}' if b else f'<div class="sw"><div class="si">{subs}</div></div></div>') + '</article>')
-PB_JS = """(()=>{const g=document.querySelector('.pg.pb');let t,cur;
+# 메인 분야 카드: 올리면 카드 영역 전체로 커지며 세부 분야가 나옴 (의뢰인 참고 fullscreen.html)
+BX_JS = """(()=>{if(!matchMedia('(hover:hover)').matches)return;const g=document.querySelector('.c-bento .grid');let t,cur;
 const px=c=>({top:c.offsetTop+'px',left:c.offsetLeft+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'});
 const close=()=>{if(!cur)return;const o=cur,c=o.card;cur=null;o.classList.remove('on');c.dataset.lock=1;Object.assign(o.style,px(c));setTimeout(()=>{o.remove();if(!c.matches(':hover'))delete c.dataset.lock},600)};
-const open=c=>{if(cur||c.dataset.lock)return;const o=document.createElement('div');o.className='fs';Object.assign(o.style,px(c));o.style.backgroundImage='linear-gradient(rgba(13,22,40,.55),rgba(13,22,40,.88)),'+c.style.backgroundImage;
-o.innerHTML='<button class="x" type="button" aria-label="닫기">×</button><div class="fsin">'+c.querySelector('.tx').innerHTML+c.querySelector('.subs').outerHTML+'</div>';
+const open=c=>{if(cur||c.dataset.lock)return;const o=document.createElement('div');o.className='fs';Object.assign(o.style,px(c));o.style.backgroundImage='linear-gradient(rgba(13,22,40,.55),rgba(13,22,40,.88)),url('+c.querySelector('img').currentSrc+')';
+o.innerHTML='<button class="x" type="button" aria-label="닫기">×</button><div class="fsin">'+document.getElementById('bx-'+c.getAttribute('href').split('/')[0]).innerHTML+'</div>';
 g.append(o);o.offsetHeight;o.classList.add('on');Object.assign(o.style,{top:0,left:0,width:'100%',height:'100%'});o.querySelector('.x').onclick=close;o.onmouseleave=close;o.card=c;cur=o};
-g.querySelectorAll('.pc').forEach(c=>{c.onmouseenter=()=>{if(c.dataset.lock)return;clearTimeout(t);t=setTimeout(()=>open(c),280)};c.onmouseleave=()=>{clearTimeout(t);if(!cur)delete c.dataset.lock};
-c.onclick=e=>{if(!e.target.closest('a')){clearTimeout(t);open(c)}};c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)open(c)}});
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const s=document.getElementById('areas'),pick=v=>{s.dataset.v=v;s.querySelectorAll('.vsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
-s.querySelectorAll('.vsw button').forEach(b=>b.onclick=()=>pick(b.dataset.v));pick(new URLSearchParams(location.search).get('pa')||'a')})();"""
-areas = areas.replace('<section class="f-areas" id="areas">', '<section class="f-areas" id="areas" data-v="a">').replace(
-    '<div class="box">', '<div class="vsw"><span>업무분야 시안</span><button type="button" data-v="a">A 올라오는 목록</button><button type="button" data-v="b">B 화면 확장</button><button type="button" data-v="c">기존 목록</button></div>' + NL + '      <div class="box">').replace(
-    'PCARDS', '<div class="pg pa reveal">' + "".join(pcard(en, ko, items, 0) for en, ko, href, ico, items in AREAS) + '</div>' + NL
-    + '      <div class="pg pb reveal">' + "".join(pcard(en, ko, items, 1) for en, ko, href, ico, items in AREAS) + '</div>' + NL
-    + f'      <script>{PB_JS}</script>')
+g.querySelectorAll(':scope>a').forEach(c=>{c.onmouseenter=()=>{if(c.dataset.lock)return;clearTimeout(t);t=setTimeout(()=>open(c),280)};c.onmouseleave=()=>{clearTimeout(t);if(!cur)delete c.dataset.lock}});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();"""
+a = P.index('<section class="c-bento">'); a = P.index("</section>", a) + 10
+P = (P[:a] + NL + "".join(f'<template id="bx-{GK[ko]}"><small>{en}</small><h3><a href="{GK[ko]}/index.html">{nm_of(ko)}<span class="to">센터 사이트 →</span></a></h3><p>{PDESC[GK[ko]]}</p>'
+                          + '<ul class="subs">' + "".join(f'<li><a href="{page(it)}">{it}</a></li>' for it in items) + '</ul></template>' + NL for en, ko, href, ico, items in AREAS)
+     + f'<script>{BX_JS}</script>' + P[a:])
 
 # 배너 사진 교체, 방송·미디어 사진 자리에 유튜브
 a = '<img src="img/s-skyline.webp" alt="" loading="lazy">'
@@ -275,7 +280,7 @@ const pick = (k, v) => { document.body.dataset[k] = v; document.querySelectorAll
   if (k === 'vid') window.heroVid?.();
   if (k === 'img') document.querySelectorAll('img[data-o]').forEach(i => { i.dataset.n ||= i.getAttribute('src'); i.src = v === 'a' ? i.dataset.o : i.dataset.n; }); };
 document.querySelectorAll('.abc a').forEach(a => a.onclick = () => pick(a.dataset.k, a.dataset.v));
-// 확정: 메뉴 B 오른쪽 · 영상 1 밤하늘 → 2 노을 연속 재생 · 사진 B · 강점 A. 버튼은 숨김, 주소에 ?abc 붙이면 다시 보임
+// 확정: 메뉴 B 오른쪽 · 영상 1 노을 → 2 밤하늘 연속 재생 · 사진 B · 강점 A. 버튼은 숨김, 주소에 ?abc 붙이면 다시 보임
 const q = new URLSearchParams(location.search); if (q.has('abc')) document.querySelector('.abc').classList.add('show');
 Object.entries({ gnb: 'b', vid: 't', img: 'b', why: 'a' }).forEach(([k, d]) => pick(k, q.get(k) || d));
 </script>
@@ -359,10 +364,8 @@ wr("profile.html", p)
 # ---- 업무분야 상세 페이지 28개: src/fields.json → static/practice-{slug}.html ----
 # 형식은 programmatic-seo §5-1~5-4 (h1 수식어, title 40자, description 45~80자, 핵심 요약 + 번호 절 6 + FAQ 4, 최종 수정일)
 # 구성은 대륜 업무분야 페이지 참고: 목차, 번호 소제목, 강점, 상담 예약 버튼, 관련 업무분야
-import json, html as H
+import html as H
 UPDATED = "2026-11-25"  # 상세 페이지 본문·title 을 바꾼 날로 올린다
-FIELDS = json.load(open(os.path.join(R, "..", "src", "fields.json"), encoding="utf-8"))
-FBY = {d["slug"]: d for d in FIELDS}
 assert len(FBY) == len(SLUG) == 28 and set(FBY) == set(SLUG.values()), set(SLUG.values()) ^ set(FBY)
 GROUPS = [(en, ko, [SLUG[it] for it in items]) for en, ko, href, ico, items in AREAS]
 STR = [("대표변호사 직접 수행", "상담부터 서면 작성, 법정 출석까지 사무장이 아닌 대표변호사가 맡습니다."),
@@ -663,7 +666,7 @@ def gpage(k):
 {GJS}
 """
     os.makedirs(os.path.join(R, k), exist_ok=True)
-    open(os.path.join(R, k, "index.html"), "w", encoding="utf-8").write(to_root(h + body + t))
+    open(os.path.join(R, k, "index.html"), "w", encoding="utf-8").write(to_root(fmap(h + body + t)))
 
 for k in GKEY: gpage(k)
 print("built center pages", len(GKEY))
