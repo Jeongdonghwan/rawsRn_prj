@@ -199,8 +199,8 @@ assert len(SUBS) == 28
 esc_ = lambda t: t.replace("&", "&amp;")
 def rows(it):
     return (f'<div class="ar reveal"><div class="top"><h3>{it}</h3><a class="go" href="{page(it)}">분야 상세 →</a></div>'
-            + "".join(f'<details name="pr-acc"><summary>{esc_(c)}<b></b></summary><ul>' + "".join(f'<li><a>{esc_(x)}</a></li>' for x in xs) + '</ul></details>' if xs
-                      else f'<a class="one">{esc_(c)}</a>' for c, xs in SUBS[it]) + '</div>')
+            + "".join(f'<details name="pr-acc"><summary>{esc_(c)}<b></b></summary><ul>' + "".join(f'<li><a>{esc_(x)}<i></i></a></li>' for x in xs) + '</ul></details>' if xs
+                      else f'<a class="one">{esc_(c)}<i></i></a>' for c, xs in SUBS[it]) + '</div>')
 areas = ('  <section class="f-areas" id="areas">' + NL + '    <div class="wrap box">' + NL
          + "".join(f'      <div class="grp" id="{GK[ko]}"><div class="gh reveal"><div><small>{en}</small><h2>{nm_of(ko)}</h2></div><a class="go" href="{GK[ko]}/index.html">센터 바로가기 →</a></div><div class="grid">' + NL
                    + "".join("        " + rows(it) + NL for it in items) + '      </div></div>' + NL
