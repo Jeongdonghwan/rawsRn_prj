@@ -193,18 +193,19 @@ nm_of = lambda ko: ko.replace("소송", "").replace(" 및 이혼", "·이혼")
 SMAP = ('    <nav class="smap" aria-label="전체 분야"><a class="h main" href="./">로펌 알엠 대표사이트</a>'
         + "".join(f'<a class="h" href="{GK[ko]}/index.html">{nm_of(ko)}센터</a>' + "".join(f'<a href="{page(it)}">{it}</a>' for it in items) for en, ko, href, ico, items in AREAS)
         + '<a class="h" href="profile.html">대표변호사</a><a class="h" href="cases.html">업무사례</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a></nav>' + NL)
-def rows(it):  # 세부 분야 하나 = 펼침 상자. 안의 줄 = 상세 페이지의 번호 절 (제목 앞 키워드는 뗌)
-    d = FBY[SLUG[it]]
-    cut_ = lambda h2: re.sub("^" + re.escape(d["kw"]) + r"\s*[:—,]\s*", "", h2).replace("&", "&amp;")
-    return (f'<details name="pr-acc"><summary>{it}<b></b></summary><ul>'
-            + "".join(f'<li><a href="{page(it)}#s{i}">{cut_(x["h2"])}<i></i></a></li>' for i, x in enumerate(d["sections"], 1))
-            + f'<li><a class="all" href="{page(it)}">{it} 전체 보기<i></i></a></li></ul></details>')
-areas = ('  <section class="f-areas" id="areas">' + NL + '    <div class="wrap">' + NL
-         + '      <div class="box"><div class="grid">' + NL
-         + "".join(f'        <div class="ar reveal" id="{GK[ko]}"><div class="top"><div><small>{en}</small><h3>{nm_of(ko)}</h3></div><a class="go" href="{GK[ko]}/index.html">센터 바로가기 →</a></div>'
-                   + "".join(rows(it) for it in items) + '</div>' + NL
+# 업무분야 목록 (의뢰인 문서 '알엠 업무분야.docx' → src/areas.json): 센터 → 분야(28) → 묶음(펼침 상자) → 세부 항목. 세부 항목은 그 분야 상세 페이지로
+SUBS = dict(zip([it for *_, items in AREAS for it in items], json.load(open(os.path.join(R, "..", "src", "areas.json"), encoding="utf-8"))))
+assert len(SUBS) == 28
+esc_ = lambda t: t.replace("&", "&amp;")
+def rows(it):
+    return (f'<div class="ar reveal"><div class="top"><h3>{it}</h3><a class="go" href="{page(it)}">분야 상세 →</a></div>'
+            + "".join(f'<details name="pr-acc"><summary>{esc_(c)}<b></b></summary><ul>' + "".join(f'<li><a href="{page(it)}">{esc_(x)}<i></i></a></li>' for x in xs) + '</ul></details>' if xs
+                      else f'<a class="one" href="{page(it)}">{esc_(c)}<i></i></a>' for c, xs in SUBS[it]) + '</div>')
+areas = ('  <section class="f-areas" id="areas">' + NL + '    <div class="wrap box">' + NL
+         + "".join(f'      <div class="grp" id="{GK[ko]}"><div class="gh reveal"><div><small>{en}</small><h2>{nm_of(ko)}</h2></div><a class="go" href="{GK[ko]}/index.html">센터 바로가기 →</a></div><div class="grid">' + NL
+                   + "".join("        " + rows(it) + NL for it in items) + '      </div></div>' + NL
                    for en, ko, href, ico, items in AREAS)
-         + '      </div></div>' + NL + '    </div>' + NL + '  </section>')
+         + '    </div>' + NL + '  </section>')
 areas = areas.replace('<details name="pr-acc">', '<details name="pr-acc" open>', 1)  # 첫 상자는 펼쳐 둠
 # 업무분야 사진 카드 시안 (의뢰인 참고 파일 마지막.html = A, fullscreen.html = B). 제목 → 센터, 세부 항목 → 상세 페이지
 GIMG = {"corporate": "img/s-hall.webp", "criminal": "img/n/criminal.webp", "civil": "img/n/justice-statue.webp",

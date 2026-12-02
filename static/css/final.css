@@ -767,3 +767,17 @@ footer .smap a.tel { background: linear-gradient(90deg, #8e2a3b, #c9a3a9); color
 footer .smap a:hover { background: #16223f; color: #fff; }
 @media (max-width: 1100px) { footer .smap { columns: 4; } }
 @media (max-width: 760px) { footer .smap { columns: 2; column-gap: 8px; padding-bottom: 30px; margin-bottom: 30px; } footer .smap a { font-size: 13px; margin-bottom: 6px; } }
+/* 업무분야: 센터 묶음 머리 + 분야 카드(묶음 펼침) */
+.f-areas .grp + .grp { margin-top: 70px; }
+.f-areas .gh { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 20px; margin-bottom: 30px; border-bottom: 2px solid var(--ink); scroll-margin-top: 90px; }
+.f-areas .gh small { display: block; font-size: 13px; font-weight: 700; letter-spacing: .16em; color: var(--red); }
+.f-areas .gh h2 { font-size: clamp(32px, 2.8vw, 44px); font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
+.f-areas .ar .top { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; justify-content: space-between; }
+.f-areas .ar .top h3 { font-size: clamp(22px, 1.7vw, 27px); margin: 0; }
+.f-areas .ar .go { background: var(--white); color: #16223f; border: 1.5px solid #16223f; padding: 8px 16px; font-size: 14px; }
+.f-areas .ar .go:hover { background: #16223f; color: var(--white); }
+.f-areas .one { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; font-size: 20px; font-weight: 700; }
+.f-areas .one i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #eef0f5; display: grid; place-items: center; font-style: normal; }
+.f-areas .one i::before { content: '→'; font-size: 14px; }
+.f-areas .one:hover { border-color: #16223f; }
+@media (max-width: 860px) { .f-areas .grp + .grp { margin-top: 44px; } .f-areas .one { padding: 18px; font-size: 17px; } }
