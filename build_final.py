@@ -206,7 +206,6 @@ areas = ('  <section class="f-areas" id="areas">' + NL + '    <div class="wrap b
                    + "".join("        " + rows(it) + NL for it in items) + '      </div></div>' + NL
                    for en, ko, href, ico, items in AREAS)
          + '    </div>' + NL + '  </section>')
-areas = areas.replace('<details name="pr-acc">', '<details name="pr-acc" open>', 1)  # 첫 상자는 펼쳐 둠
 # 업무분야 사진 카드 시안 (의뢰인 참고 파일 마지막.html = A, fullscreen.html = B). 제목 → 센터, 세부 항목 → 상세 페이지
 GIMG = {"corporate": "img/s-hall.webp", "criminal": "img/n/criminal.webp", "civil": "img/n/justice-statue.webp",
         "family": "img/s-family.webp", "admin": "img/n/city-dusk.webp", "labor": "img/n/labor-shake.webp"}
