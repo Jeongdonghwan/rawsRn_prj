@@ -310,16 +310,19 @@ head, foot = head.replace('href="./#practice"', 'href="practice.html"'), foot.re
 for f in ("cases.html", "news.html", "practice.html"): wr(f, hdr(rd(f)))  # 서브페이지 머리도 동일하게
 # 업무분야 페이지: 상단 소개 아래에 분야별 세부 목록 (다시 실행해도 한 번만 들어가게 표시 주석 사이를 교체)
 pr = re.sub(r'<!-- 업무분야 세부 -->.*?<!-- /업무분야 세부 -->' + NL, '', rd("practice.html"), flags=re.S)
-a = '<div class="wrap areas">'
+pr = re.sub(r'<div class="wrap areas">.*?</div>\s*</div>\s*', '', pr, flags=re.S)  # 예전 4분야(개인회생 포함) 옆 메뉴·빈 목록 제거
+a = '<section class="sub-cta">'
 assert pr.count(a) == 1
 pr = pr.replace(a, '<!-- 업무분야 세부 -->' + NL + areas + NL + '<!-- /업무분야 세부 -->' + NL + a)
 # 머리: 예전 '개인 고객' 소개 → 업무분야 소개 한 덩어리 (베이지)
 pr = re.sub(r'<section class="sub-hero[^"]*">.*?</section>', '''<section class="sub-hero pr-hero">
+  <img class="bgi" src="img/n/night-office.webp" alt="">
   <div class="wrap">
     <div class="crumb">⌂ &nbsp;›&nbsp; <b>업무분야</b></div>
     <div class="lab">PRACTICE AREAS</div>
     <h1>업무분야</h1>
-    <p>기업부터 개인까지, 6개 센터의 분야별 사건을 변환봉 대표변호사가 직접 맡습니다.<br>분야를 누르면 진행 절차와 자주 묻는 질문을 볼 수 있습니다.</p>
+    <p>기업부터 개인까지, 6개 센터 28개 분야의 사건을<br>변환봉 대표변호사가 직접 맡습니다.</p>
+    <nav class="jump"><span>센터 바로 보기</span>''' + "".join(f'<a href="#{GK[ko]}">{nm_of(ko)}</a>' for en, ko, *_ in AREAS) + '''</nav>
   </div>
 </section>''', pr, count=1, flags=re.S)
 pr = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="로펌 알엠 업무분야 - 기업·형사·민사·가사·행정·노무 6개 센터와 세부 분야 28개. 분야별 진행 절차와 자주 묻는 질문, 상담 1644-7702.">', pr, count=1)

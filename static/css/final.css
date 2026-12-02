@@ -514,9 +514,21 @@
 
 /* 업무분야 사진 카드 시안 A·B (practice.html #areas[data-v]) */
 /* 업무분야 페이지 머리: 베이지 한 덩어리, 아래 목록 영역은 흰 바탕 */
-.pr-hero { background: #f4efe6; }
-.pr-hero .crumb { text-align: left; margin-bottom: 36px; }
-.pr-hero .lab { font-size: 15px; font-weight: 700; letter-spacing: .24em; color: var(--red); }
+.pr-hero { position: relative; overflow: hidden; padding: 110px 0 0; background: #0f1830; color: #fff; }
+.pr-hero .bgi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; animation: kenburns 16s ease-out forwards; }
+.pr-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,24,48,.92) 0%, rgba(15,24,48,.55) 55%, rgba(15,24,48,.2)); }
+.pr-hero .wrap { position: relative; z-index: 1; }
+.pr-hero .crumb { text-align: left; margin-bottom: 44px; color: rgba(255,255,255,.6); }
+.pr-hero .crumb b { color: #fff; }
+.pr-hero .lab { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 700; letter-spacing: .28em; color: #e9c6cc; }
+.pr-hero .lab::before { content: ''; width: 44px; height: 2px; background: var(--red); }
+.pr-hero h1 { font-size: clamp(46px, 5.4vw, 80px); margin-top: 16px; color: #fff; }
+.pr-hero p { color: rgba(255,255,255,.86); margin-top: 22px; }
+.pr-hero .jump { display: flex; flex-wrap: wrap; align-items: stretch; margin-top: 70px; border-top: 1px solid rgba(255,255,255,.22); }
+.pr-hero .jump span { display: flex; align-items: center; padding-right: 28px; font-size: 13px; font-weight: 700; letter-spacing: .12em; color: rgba(255,255,255,.55); }
+.pr-hero .jump a { flex: 1; min-width: 96px; padding: 24px 8px; text-align: center; font-size: 18px; font-weight: 700; color: #fff; border-left: 1px solid rgba(255,255,255,.14); transition: background .25s; }
+.pr-hero .jump a:hover { background: var(--red); }
+@media (max-width: 760px) { .pr-hero { padding-top: 46px; } .pr-hero .crumb { margin-bottom: 26px; } .pr-hero .jump { margin-top: 36px; } .pr-hero .jump span { display: none; } .pr-hero .jump a { flex: 0 0 33.33%; min-width: 0; padding: 16px 4px; font-size: 15px; border-left: 0; border-bottom: 1px solid rgba(255,255,255,.14); } }
 .f-areas { background: var(--white); padding-top: 50px; }
 
 /* 센터 페이지: 메인 템플릿 위에 센터용 조각만 */
