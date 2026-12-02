@@ -781,3 +781,5 @@ footer .smap a:hover { background: #16223f; color: #fff; }
 .f-areas .one i::before { content: '→'; font-size: 14px; }
 .f-areas .one:hover { border-color: #16223f; }
 @media (max-width: 860px) { .f-areas .grp + .grp { margin-top: 44px; } .f-areas .one { padding: 18px; font-size: 17px; } }
+/* 세부 항목: 개별 페이지가 생기기 전까지는 누를 수 없는 글자 */
+.f-areas .box li a:not([href]), .f-areas .one:not([href]) { cursor: default; box-shadow: none; border-color: var(--line); transform: none; }
