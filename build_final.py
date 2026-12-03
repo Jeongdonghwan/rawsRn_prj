@@ -21,7 +21,22 @@ def fmap(s):  # 하단 사이트맵(센터·세부 분야 전체). 모든 페이
     s = re.sub(r'    <div class="top">\s*<div class="ctas">.*?\n    </div>\n', "", s, flags=re.S)
     a = s.index('<div class="wrap">', s.index("<footer>")) + 19
     return s[:a] + SMAP + s[a:]
-wr = lambda f, s: open(os.path.join(R, f), "w", encoding="utf-8").write(fmap(quick(s)))
+def gnb(s):  # 상단 메뉴·펼침 메뉴·전체 메뉴: 대표사이트 모든 페이지 공통 (업무분야 = 6개 센터)
+    li = lambda xs: "".join(f'<li><a href="{u}"{c}>{t}</a></li>' for t, u, *c in [x if len(x) > 2 else (*x, "") for x in xs])
+    ctr = [(nm_of(ko), f"practice.html#{GK[ko]}") for en, ko, href, ico, items in AREAS]
+    M = [("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("주요 경력", "profile.html"), ("방송 · 미디어", "./#media")]),
+         ("업무분야", "practice.html", ctr),
+         ("업무사례", "cases.html", [("전체 사례", "cases.html"), ("형사", "cases.html?f=형사"), ("민사", "cases.html?f=민사"), ("가사", "cases.html?f=가사")])]
+    A = [("사무소 소개", [("대표변호사", "profile.html"), ("방송 · 미디어", "./#media"), ("오시는 길", "./#location")]), ("업무분야", ctr),
+         ("업무사례 · 소식", [("업무사례", "cases.html"), ("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("법률정보", "news.html?t=column")]),
+         ("상담신청", [("온라인 상담 신청", "consult.html"), ("전화 상담", "tel:16447702"), ("카카오톡 상담", "#", ' class="kakao"')])]
+    for pat, rep in [(r'<nav class="menu">.*?</nav>', '<nav class="menu">' + "".join(f'<a href="{u}">{t}</a>' for t, u, _ in M) + '</nav>'),
+                     (r'(<div class="mega"[^>]*>\s*)<div class="wrap cols">.*?</div>', '<div class="wrap cols">' + "".join(f"<ul>{li(x)}</ul>" for _, _, x in M) + '</div>'),
+                     (r'(<div id="allmenu".*?</button>\s*)<div class="wrap cols">.*?</div>\s*</div>', '<div class="wrap cols">' + "".join(f"<div><h3>{t}</h3><ul>{li(x)}</ul></div>" for t, x in A) + '</div>')]:
+        s, n = re.subn(pat, lambda m, rep=rep: (m.group(1) if m.groups() else "") + rep, s, count=1, flags=re.S)
+        assert n == 1, pat
+    return s
+wr = lambda f, s: open(os.path.join(R, f), "w", encoding="utf-8").write(fmap(quick(gnb(s))))
 B, C, T = src("b.html"), src("c.html"), rd("cases.html")
 
 def sec(src, key, tag="section"):

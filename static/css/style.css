@@ -435,3 +435,9 @@ details.news .body { margin-top: 20px; padding: 24px; background: #f2f2f2; font-
 .clients li { border: 1px solid var(--line); background: #fff; padding: 20px 16px; text-align: center; font-weight: 600; font-size: 15px; border-radius: 4px; }
 @media (max-width: 760px) { .clients ul { grid-template-columns: 1fr 1fr; } .clients li { font-size: 13px; padding: 14px 8px; } }
 .hero video.bg { animation: none; }
+
+/* 상단 메뉴: 모든 페이지 같은 폭·오른쪽 정렬 */
+header.gnb > .wrap, .mega .wrap { width: min(2200px, 100% - 120px); }
+@media (max-width: 1200px) { header.gnb > .wrap, .mega .wrap { width: calc(100% - 48px); } }
+@media (max-width: 760px) { header.gnb > .wrap { width: calc(100% - 32px); } }
+@media (min-width: 761px) { header.gnb nav.menu { margin-left: auto; margin-right: 48px; } }
