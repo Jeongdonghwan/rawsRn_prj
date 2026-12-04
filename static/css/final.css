@@ -826,3 +826,7 @@ footer .smap a:hover { background: #16223f; color: #fff; }
   .f-main .steps li, .f-main .bx li { font-size: 15px; }
   .f-main .goto { font-size: 15px; padding: 14px 16px; }
 }
+
+/* 세부 항목 페이지: 본문 왼쪽 · 목차 오른쪽 (휴대폰은 목차가 먼저) */
+@media (min-width: 1101px) { .leaf .f-body { grid-template-columns: 1fr 300px; } .leaf .f-side { order: 2; } }
+.f-main .fs p + p { margin-top: 14px; }
