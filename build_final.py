@@ -212,9 +212,12 @@ SMAP = ('    <nav class="smap" aria-label="전체 분야"><a class="h main" href
 SUBS = dict(zip([it for *_, items in AREAS for it in items], json.load(open(os.path.join(R, "..", "src", "areas.json"), encoding="utf-8"))))
 assert len(SUBS) == 28
 esc_ = lambda t: t.replace("&", "&amp;")
+LEAVES = json.load(open(os.path.join(R, "..", "src", "leaves.json"), encoding="utf-8"))  # 세부 항목 페이지(만든 것만)
+lfile = lambda n: "law-" + re.sub(r"[/ ]", "-", n) + ".html"
+LEAF = {d["name"] for d in LEAVES}
 def rows(it):
     return (f'<div class="ar reveal"><div class="top"><h3>{it}</h3><a class="go" href="{page(it)}">분야 상세 →</a></div>'
-            + "".join(f'<details name="pr-acc"><summary>{esc_(c)}<b></b></summary><ul>' + "".join(f'<li><a>{esc_(x)}<i></i></a></li>' for x in xs) + '</ul></details>' if xs
+            + "".join(f'<details name="pr-acc"><summary>{esc_(c)}<b></b></summary><ul>' + "".join(f'<li><a{f' href="{lfile(x)}"' if x in LEAF else ""}>{esc_(x)}<i></i></a></li>' for x in xs) + '</ul></details>' if xs
                       else f'<a class="one">{esc_(c)}<i></i></a>' for c, xs in SUBS[it]) + '</div>')
 areas = ('  <section class="f-areas" id="areas">' + NL + '    <div class="wrap box">' + NL
          + "".join(f'      <div class="grp" id="{GK[ko]}"><div class="gh reveal"><div><small>{en}</small><h2>{nm_of(ko)}</h2></div><a class="go" href="{GK[ko]}/index.html">센터 바로가기 →</a></div><div class="grid">' + NL
@@ -396,22 +399,37 @@ svg = lambda k: f'<svg viewBox="0 0 24 24"><path d="{ICO[k]}"/></svg>'
 amp = lambda t: re.sub(r"&(?!amp;|lt;|gt;|quot;|#)", "&amp;", t)  # 글 속 & 를 HTML 로
 text = lambda t: re.sub(r"<[^>]+>", "", H.unescape(t))
 
+def blocks(x):
+    li = lambda xs: "".join(f"<li>{amp(t)}</li>" for t in xs)
+    B = {"h3": lambda b: f"<h3>{amp(b[1])}</h3>", "p": lambda b: f"<p>{amp(b[1])}</p>", "note": lambda b: f'<p class="note">{amp(b[1])}</p>',
+         "steps": lambda b: f'<div class="lb">{amp(b[1])}</div><ol class="steps">{li(b[2])}</ol>',
+         "list": lambda b: f'<div class="lb">{amp(b[1])}</div><ul class="bx">{li(b[2])}</ul>',
+         "go": lambda b: f'<a class="goto" href="{b[2]}">{amp(b[1])}<span>바로가기 →</span></a>'}
+    img = f'<figure><img src="img/{x["img"][0]}.webp" alt="{amp(x["img"][1])}" loading="lazy"></figure>' if x.get("img") else ""
+    return img + f'<p>{amp(x["p"])}</p>' + "".join(B[b[0]](b) for b in x.get("more", []))
+
 def fpage(d):
+    leaf, upd = d.get("name"), d.get("upd", UPDATED)
+    out = lfile(leaf) if leaf else f"practice-{d['slug']}.html"
+    fit = amp(FBY[d["slug"]]["item"])
     g = next(x for x in GROUPS if d["slug"] in x[2])
     en, gko, slugs = g
     kw, sub_ = amp(d["kw"]), amp(d["h1sub"])
     secs = d["sections"]
     toc = "".join(f'<li><a href="#s{i}"><i>{i:02d}</i>{amp(x["h2"])}</a></li>' for i, x in enumerate(secs, 1))
-    body = "".join(f'      <section class="fs" id="s{i}"><h2><i>{i:02d}</i>{amp(x["h2"])}</h2><p>{amp(x["p"])}</p></section>' + NL for i, x in enumerate(secs, 1))
+    body = "".join(f'      <section class="fs" id="s{i}"><h2><i>{i:02d}</i>{amp(x["h2"])}</h2>{blocks(x)}</section>' + NL for i, x in enumerate(secs, 1))
     facts = "".join(f"<div><dt>{amp(k)}</dt><dd>{amp(v)}</dd></div>" for k, v in d["facts"])
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{amp(q["q"])}</summary><p>{amp(q["a"])}</p></details>' for i, q in enumerate(d["faq"]))
     same = [x for x in slugs if x != d["slug"]]
     rel1 = "".join(f'<a href="practice-{x}.html"><small>{gko}</small>{amp(FBY[x]["item"])}</a>' for x in same)
+    cat = next(((c, xs) for c, xs in SUBS[FBY[d["slug"]]["item"]] if leaf in xs), None) if leaf else None
+    if leaf: rel1 = f'<a href="practice-{d["slug"]}.html"><small>{gko}</small>{fit}</a>' + "".join(f'<a href="{lfile(x)}"><small>{fit}</small>{esc_(x)}</a>' for x in cat[1] if x in LEAF and x != leaf) + rel1
+    side = f'<div class="toc sib"><b>{esc_(cat[0])}</b><ol>' + "".join(f'<li><a{" class=on" if x == leaf else f" href={chr(34)}{lfile(x)}{chr(34)}" if x in LEAF else ""}>{esc_(x)}</a></li>' for x in cat[1]) + '</ol></div>' if leaf else ""
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": text(q["q"]), "acceptedAnswer": {"@type": "Answer", "text": text(q["a"])}} for q in d["faq"]]},
-          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate([("홈", "./"), ("업무분야", "practice.html"), (text(gko), f"{GK[gko]}/index.html"), (text(d["item"]), f"practice-{d['slug']}.html")], 1)]},
-          {"@context": "https://schema.org", "@type": "WebPage", "name": text(d["title"]), "dateModified": UPDATED,
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate([("홈", "./"), ("업무분야", "practice.html"), (text(gko), f"{GK[gko]}/index.html"), (text(FBY[d["slug"]]["item"]), f"practice-{d['slug']}.html")] + ([(leaf, out)] if leaf else []), 1)]},
+          {"@context": "https://schema.org", "@type": "WebPage", "name": text(d["title"]), "dateModified": upd,
            "about": {"@type": "LegalService", "name": "로펌 알엠 법률사무소", "telephone": "1644-7702", "address": {"@type": "PostalAddress", "streetAddress": "위례광장로 322, 212호", "addressLocality": "성남시 수정구", "addressRegion": "경기도", "addressCountry": "KR"}}}]
     h = head.replace('<link rel="stylesheet" href="css/style.css">', '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/final.css">')
     h = re.sub(r"<title>.*?</title>", lambda m: f"<title>{amp(d['title'])}</title>", h)
@@ -422,11 +440,11 @@ def fpage(d):
     main = f"""<main class="field">
 <section class="sub-hero f-hero">
   <div class="wrap">
-    <div class="crumb">⌂ &nbsp;›&nbsp; <a href="practice.html">업무분야</a> &nbsp;›&nbsp; <a href="{GK[gko]}/index.html">{gko}</a> &nbsp;›&nbsp; <b>{amp(d["item"])}</b></div>
-    <p class="cat">{en} · {gko}</p>
+    <div class="crumb">⌂ &nbsp;›&nbsp; <a href="practice.html">업무분야</a> &nbsp;›&nbsp; <a href="{GK[gko]}/index.html">{gko}</a> &nbsp;›&nbsp; {f'<a href="practice-{d["slug"]}.html">{fit}</a> &nbsp;›&nbsp; <b>{esc_(leaf)}</b>' if leaf else f"<b>{fit}</b>"}</div>
+    <p class="cat">{f"{gko} · {fit}" if leaf else f"{en} · {gko}"}</p>
     <h1><span>{kw}</span> <span class="hero-sub">{sub_}</span></h1>
     <p class="lead">{amp(d["lead"])}</p>
-    <p class="upd">최종 수정 {UPDATED}</p>
+    <p class="upd">최종 수정 {upd}</p>
   </div>
 </section>
 
@@ -435,6 +453,7 @@ def fpage(d):
     <div class="toc"><b>목차</b><ol>{toc}<li><a href="#faq"><i>Q</i>자주 묻는 질문</a></li></ol></div>
     <div class="now"><h3>바로 확인</h3><p>대표변호사가 직접 듣고 사건 방향을 안내합니다. 예상 비용과 범위는 상담 단계에서 서면으로 먼저 알려드립니다.</p>
       <a class="tel" href="tel:16447702">{svg("tel")}1644-7702</a><a href="consult.html">{svg("form")}온라인 상담 신청</a></div>
+    {side}
   </aside>
   <article class="f-main">
       <section class="sum"><h2>{kw} 핵심 요약</h2><p>{amp(d["summary"])}</p><dl>{facts}</dl></section>
@@ -467,9 +486,9 @@ def fpage(d):
 </main>
 
 """
-    wr(f"practice-{d['slug']}.html", h.replace('<body class="sub">', '<body class="sub field-page">', 1) + main + foot)
+    wr(out, h.replace('<body class="sub">', f'<body class="sub field-page{" leaf" if leaf else ""}">', 1) + main + foot)
 
-for d in FIELDS: fpage(d)
+for d in FIELDS + LEAVES: fpage(d)
 print("built practice-*.html", len(FIELDS))
 
 
