@@ -399,6 +399,12 @@ svg = lambda k: f'<svg viewBox="0 0 24 24"><path d="{ICO[k]}"/></svg>'
 amp = lambda t: re.sub(r"&(?!amp;|lt;|gt;|quot;|#)", "&amp;", t)  # 글 속 & 를 HTML 로
 text = lambda t: re.sub(r"<[^>]+>", "", H.unescape(t))
 
+ITIMG = {"corp-general": "s-boardroom", "intl-arbitration": "s-skyline", "mgmt-consulting": "n/meeting3", "fair-trade": "n/scale-coins",
+         "restructuring-ma": "s-handshake", "finance-capital": "s-towers", "ai-data": "s-night-laptop", "ip": "s-writing", "ent-sports": "s-lecture",
+         "healthcare": "s-sprout", "defense": "n/glass", "white-collar": "n/defense-seat", "criminal": "n/handcuff", "sex-crime": "n/court",
+         "dui-traffic": "n/night-office", "drugs": "n/gavel", "special-task": "n/statue-gavel", "civil": "n/lawyer-doc", "construction-realestate": "n/property",
+         "family": "n/couple", "divorce": "s-father", "inheritance": "n/estate-law", "admin-constitutional": "s-assembly", "tax-customs": "s-bills",
+         "school-violence": "s-notebook", "foreigner": "n/panel", "labor-injury": "s-meeting", "serious-accident": "n/table"}
 def blocks(x):
     li = lambda xs: "".join(f"<li>{amp(t)}</li>" for t in xs)
     B = {"h3": lambda b: f"<h3>{amp(b[1])}</h3>", "p": lambda b: f"<p>{amp(b[1])}</p>", "note": lambda b: f'<p class="note">{amp(b[1])}</p>',
@@ -439,6 +445,7 @@ def fpage(d):
     h = h.replace("</head>", "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld) + "</head>", 1)
     main = f"""<main class="field">
 <section class="sub-hero f-hero">
+  <img class="bgi" src="img/{ITIMG[d['slug']]}.webp" alt="">
   <div class="wrap">
     <div class="crumb">⌂ &nbsp;›&nbsp; <a href="practice.html">업무분야</a> &nbsp;›&nbsp; <a href="{GK[gko]}/index.html">{gko}</a> &nbsp;›&nbsp; {f'<a href="practice-{d["slug"]}.html">{fit}</a> &nbsp;›&nbsp; <b>{esc_(leaf)}</b>' if leaf else f"<b>{fit}</b>"}</div>
     <p class="cat">{f"{gko} · {fit}" if leaf else f"{en} · {gko}"}</p>
@@ -531,12 +538,6 @@ f.oninput=run;run();})();</script>""",
 }
 
 # 센터 페이지 = 메인(index.html) 템플릿 그대로: 같은 머리·히어로(사진+켄번스)·사진 카드·강점·상담 절차·배너·사례·후기·미디어·상담·오시는 길·푸터
-ITIMG = {"corp-general": "s-boardroom", "intl-arbitration": "s-skyline", "mgmt-consulting": "n/meeting3", "fair-trade": "n/scale-coins",
-         "restructuring-ma": "s-handshake", "finance-capital": "s-towers", "ai-data": "s-night-laptop", "ip": "s-writing", "ent-sports": "s-lecture",
-         "healthcare": "s-sprout", "defense": "n/glass", "white-collar": "n/defense-seat", "criminal": "n/handcuff", "sex-crime": "n/court",
-         "dui-traffic": "n/night-office", "drugs": "n/gavel", "special-task": "n/statue-gavel", "civil": "n/lawyer-doc", "construction-realestate": "n/property",
-         "family": "n/couple", "divorce": "s-father", "inheritance": "n/estate-law", "admin-constitutional": "s-assembly", "tax-customs": "s-bills",
-         "school-violence": "s-notebook", "foreigner": "n/panel", "labor-injury": "s-meeting", "serious-accident": "n/table"}
 BANNER = {"corporate": "s-desk-city", "criminal": "s-court", "civil": "s-library", "family": "s-sprout", "admin": "s-round-lib", "labor": "s-desk-top"}
 STORY = ["n/story-key", "n/story-arch", "n/story-hall", "n/story-stairs"]
 def sect(html_, cls):  # 메인에서 섹션 하나 그대로

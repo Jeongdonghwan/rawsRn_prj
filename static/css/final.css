@@ -830,3 +830,18 @@ footer .smap a:hover { background: #16223f; color: #fff; }
 /* 세부 항목 페이지: 본문 왼쪽 · 목차 오른쪽 (휴대폰은 목차가 먼저) */
 @media (min-width: 1101px) { .leaf .f-body { grid-template-columns: 1fr 300px; } .leaf .f-side { order: 2; } }
 .f-main .fs p + p { margin-top: 14px; }
+
+/* 분야 상세·세부 항목 머리: 사진 배경(남색) — 업무분야 머리와 같은 톤 */
+.f-hero { position: relative; overflow: hidden; background: #0f1830; color: #fff; padding: 84px 0 68px; }
+.f-hero .bgi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .34; animation: kenburns 16s ease-out forwards; }
+.f-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,24,48,.94) 0%, rgba(15,24,48,.62) 55%, rgba(15,24,48,.25)); }
+.f-hero .wrap { position: relative; z-index: 1; }
+.f-hero .crumb { text-align: left; color: rgba(255,255,255,.6); }
+.f-hero .crumb a { color: rgba(255,255,255,.6); } .f-hero .crumb a:hover, .f-hero .crumb b { color: #fff; }
+.f-hero .cat { display: flex; align-items: center; gap: 14px; color: #e9c6cc; }
+.f-hero .cat::before { content: ''; width: 44px; height: 2px; background: var(--red); }
+.f-hero h1 { color: #fff; }
+.f-hero h1 .hero-sub { color: rgba(255,255,255,.88); }
+.f-hero .lead { color: rgba(255,255,255,.84); }
+.f-hero .upd { color: rgba(255,255,255,.5); }
+@media (max-width: 760px) { .f-hero { padding: 40px 0 38px; } }
