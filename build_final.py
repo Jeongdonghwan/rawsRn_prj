@@ -428,7 +428,7 @@ def fpage(d):
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{amp(q["q"])}</summary><p>{amp(q["a"])}</p></details>' for i, q in enumerate(d["faq"]))
     same = [x for x in slugs if x != d["slug"]]
     rel1 = "".join(f'<a href="practice-{x}.html"><small>{gko}</small>{amp(FBY[x]["item"])}</a>' for x in same)
-    cat = next(((c, xs) for c, xs in SUBS[FBY[d["slug"]]["item"]] if leaf in xs), None) if leaf else None
+    cat = next(((c, xs) for c, xs in SUBS[esc_(FBY[d["slug"]]["item"])] if leaf in xs), None) if leaf else None
     if leaf: rel1 = f'<a href="practice-{d["slug"]}.html"><small>{gko}</small>{fit}</a>' + "".join(f'<a href="{lfile(x)}"><small>{fit}</small>{esc_(x)}</a>' for x in cat[1] if x in LEAF and x != leaf) + rel1
     side = f'<div class="toc sib"><b>{esc_(cat[0])}</b><ol>' + "".join(f'<li><a{" class=on" if x == leaf else f" href={chr(34)}{lfile(x)}{chr(34)}" if x in LEAF else ""}>{esc_(x)}</a></li>' for x in cat[1]) + '</ol></div>' if leaf else ""
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
