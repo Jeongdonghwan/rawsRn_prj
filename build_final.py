@@ -476,14 +476,6 @@ def fpage(d):
   </div>
 </section>
 
-<section class="f-book">
-  <div class="wrap">
-    <h2>{kw} 상담 예약</h2>
-    <p>전화는 24시간 접수합니다. 남겨주신 사건 개요는 대표변호사가 직접 확인하고 연락드립니다.</p>
-    <div class="btns"><a href="tel:16447702">{svg("tel")}<b>전화 상담</b><small>1644-7702</small></a><a href="consult.html">{svg("form")}<b>온라인 상담</b><small>사건 개요 남기기</small></a><a class="kakao" href="#">{svg("talk")}<b>카카오톡 상담</b><small>채널로 간편 문의</small></a></div>
-  </div>
-</section>
-
 <section class="f-rel">
   <div class="wrap">
     {f'<div class="blk"><h2>{gko}, 이어서 확인할 것</h2><div class="cards">{rel1}</div></div>' if rel1 else ""}
