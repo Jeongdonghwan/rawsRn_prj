@@ -845,3 +845,30 @@ footer .smap a:hover { background: #16223f; color: #fff; }
 .f-hero .lead { color: rgba(255,255,255,.84); }
 .f-hero .upd { color: rgba(255,255,255,.5); }
 @media (max-width: 760px) { .f-hero { padding: 40px 0 38px; } }
+
+/* 세부·분야 페이지 하단: 같은 센터 분야 묶음 (practice.html 카드·펼침을 작게, 베이지 띠) */
+.f-mini { padding: 70px 0 20px; background: var(--beige); }
+.f-mini + .f-rel { padding-top: 70px; }
+.f-mini .gh { padding-bottom: 14px; margin-bottom: 22px; }
+.f-mini .gh h2 { font-size: 24px; }
+.f-mini .gh small { font-size: 11px; }
+.f-mini .gh .go { padding: 7px 14px; font-size: 13px; }
+.f-mini .grid { columns: 3; column-gap: 16px; }
+.f-mini .ar { padding: 18px 18px 20px; margin-bottom: 16px; border-radius: 12px; box-shadow: none; border: 1px solid var(--line); }
+.f-mini .ar.on { border-color: #16223f; box-shadow: 0 8px 24px rgba(20,30,60,.08); }
+.f-mini .ar .top { margin-bottom: 2px; gap: 10px; }
+.f-mini .ar .top h3 { font-size: 17px; }
+.f-mini .ar.on .top h3 { color: var(--red); }
+.f-mini .ar .go { padding: 4px 10px; font-size: 12px; border-width: 1px; }
+.f-mini details { margin-top: 8px; border-radius: 8px; }
+.f-mini details[open] { box-shadow: none; }
+.f-mini summary { padding: 11px 14px; font-size: 15px; gap: 10px; }
+.f-mini summary b { width: 22px; height: 22px; }
+.f-mini summary b::before, .f-mini summary b::after { width: 9px; }
+.f-mini .box ul { gap: 0; padding: 0 14px 10px; }
+.f-mini .box li a { padding: 7px 0; border: 0; border-top: 1px solid #f0f0f0; border-radius: 0; font-size: 14px; box-shadow: none; }
+.f-mini .box li a:hover { box-shadow: none; color: var(--red); }
+.f-mini .box li a.on { color: var(--red); font-weight: 700; }
+.f-mini .one { margin-top: 8px; padding: 11px 14px; font-size: 15px; border-radius: 8px; }
+@media (max-width: 1100px) { .f-mini .grid { columns: 2; } }
+@media (max-width: 860px) { .f-mini { padding: 50px 0 10px; } .f-mini .grid { columns: 1; } .f-mini summary { padding: 11px 14px; font-size: 15px; } .f-mini .box li a { padding: 8px 0; font-size: 14px; } }

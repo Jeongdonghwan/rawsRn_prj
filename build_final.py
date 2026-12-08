@@ -431,6 +431,15 @@ def fpage(d):
     cat = next(((c, xs) for c, xs in SUBS[esc_(FBY[d["slug"]]["item"])] if leaf in xs), None) if leaf else None
     if leaf: rel1 = f'<a href="practice-{d["slug"]}.html"><small>{gko}</small>{fit}</a>' + "".join(f'<a href="{lfile(x)}"><small>{fit}</small>{esc_(x)}</a>' for x in cat[1] if x in LEAF and x != leaf) + rel1
     side = f'<div class="toc sib"><b>{esc_(cat[0])}</b><ol>' + "".join(f'<li><a{" class=on" if x == leaf else f" href={chr(34)}{lfile(x)}{chr(34)}" if x in LEAF else ""}>{esc_(x)}</a></li>' for x in cat[1]) + '</ol></div>' if leaf else ""
+    # 같은 센터 분야 묶음(practice.html #센터 와 같은 카드·펼침, 작게). 지금 분야·묶음은 펼쳐 두고 지금 항목 표시
+    def mrow(it):
+        r = rows(it).replace(" reveal", "")
+        if it != esc_(FBY[d["slug"]]["item"]): return r
+        r = r.replace('<div class="ar">', '<div class="ar on">', 1)
+        if leaf: r = r.replace(f'<details name="pr-acc"><summary>{esc_(cat[0])}<b>', f'<details name="pr-acc" open><summary>{esc_(cat[0])}<b>', 1).replace(f' href="{lfile(leaf)}">', ' class="on" aria-current="page">', 1)
+        return r
+    mini = (f'<section class="f-areas f-mini"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><h2>{nm_of(gko)} 업무분야</h2></div><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div><div class="grid">'
+            + "".join(mrow(it) for it in next(a[4] for a in AREAS if a[1] == gko)) + '</div></div></div></section>')
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": text(q["q"]), "acceptedAnswer": {"@type": "Answer", "text": text(q["a"])}} for q in d["faq"]]},
@@ -475,6 +484,8 @@ def fpage(d):
     <a class="more" href="profile.html">대표변호사 약력 보기</a>
   </div>
 </section>
+
+{mini}
 
 <section class="f-rel">
   <div class="wrap">
