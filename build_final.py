@@ -429,15 +429,16 @@ def fpage(d):
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{amp(q["q"])}</summary><p>{amp(q["a"])}</p></details>' for i, q in enumerate(d["faq"]))
     cat = next(((c, xs) for c, xs in SUBS[esc_(FBY[d["slug"]]["item"])] if leaf in xs), None) if leaf else None
     side = f'<div class="toc sib"><b>{esc_(cat[0])}</b><ol>' + "".join(f'<li><a{" class=on" if x == leaf else f" href={chr(34)}{lfile(x)}{chr(34)}" if x in LEAF else ""}>{esc_(x)}</a></li>' for x in cat[1]) + '</ol></div>' if leaf else ""
-    # 같은 센터 분야 묶음(practice.html #센터 와 같은 카드·펼침, 작게). 지금 분야·묶음은 펼쳐 두고 지금 항목 표시
-    def mrow(it):
-        r = rows(it).replace(" reveal", "")
-        if it != esc_(FBY[d["slug"]]["item"]): return r
-        r = r.replace('<div class="ar">', '<div class="ar on">', 1)
-        if leaf: r = r.replace(f'<details name="pr-acc"><summary>{esc_(cat[0])}<b>', f'<details name="pr-acc" open><summary>{esc_(cat[0])}<b>', 1).replace(f' href="{lfile(leaf)}">', ' class="on" aria-current="page">', 1)
-        return r
-    mini = (f'<section class="f-areas f-mini"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><h2>{nm_of(gko)} 업무분야</h2></div><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div><div class="grid">'
-            + "".join(mrow(it) for it in next(a[4] for a in AREAS if a[1] == gko)) + '</div></div></div></section>')
+    # 상단 분야 이동줄 (2026-12-09): 같은 센터 분야 탭 + 지금 분야의 묶음·세부 항목. PC 는 탭에 올리면 그 분야 목록이 겹쳐 펼쳐짐
+    its = next(a[4] for a in AREAS if a[1] == gko); here = esc_(FBY[d["slug"]]["item"])
+    lk = lambda x: f'<a class="on" aria-current="page">{esc_(x)}</a>' if x == leaf else f'<a href="{lfile(x)}">{esc_(x)}</a>' if x in LEAF else f'<span>{esc_(x)}</span>'
+    pan = lambda it: "".join(f'<div class="col"><b>{esc_(c)}</b><div>' + "".join(lk(x) for x in xs) + '</div></div>' for c, xs in SUBS[it])
+    fnav = (f'<nav class="f-nav" aria-label="{nm_of(gko)} 업무분야"><div class="wrap"><div class="fn-tabs"><b>{nm_of(gko)} 업무분야</b>'
+            + "".join(f'<a href="{page(it)}" data-p="{i}"{" class=on" if it == here else ""}>{it}</a>' for i, it in enumerate(its))
+            + f'<a class="all" href="practice.html#{GK[gko]}">전체 업무분야 →</a></div><div class="pans">'
+            + "".join(f'<div class="pan{" on" if it == here else ""}">{pan(it)}</div>' for it in its) + '</div></div></nav>'
+            + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=n.querySelectorAll('.pan');let t;const hide=()=>P.forEach(p=>p.classList.remove('peek'));
+n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTimeout(t);hide();const p=P[a.dataset.p];if(!p.classList.contains('on'))p.classList.add('peek')});n.onmouseleave=()=>{t=setTimeout(hide,200)};n.onmouseenter=()=>clearTimeout(t)})();</script>""")
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": text(q["q"]), "acceptedAnswer": {"@type": "Answer", "text": text(q["a"])}} for q in d["faq"]]},
@@ -461,6 +462,7 @@ def fpage(d):
     <p class="upd">최종 수정 {upd}</p>
   </div>
 </section>
+{fnav}
 
 <div class="wrap f-body">
   <aside class="f-side">
@@ -482,8 +484,6 @@ def fpage(d):
     <a class="more" href="profile.html">대표변호사 약력 보기</a>
   </div>
 </section>
-
-{mini}
 
 </main>
 

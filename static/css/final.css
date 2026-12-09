@@ -879,3 +879,29 @@ footer .smap a.h.c { background: #16223f; color: #fff; font-weight: 700; }
 footer .smap a.h.c:hover { background: var(--red); }
 @media (max-width: 1100px) { footer .smap { grid-template-columns: repeat(4, 1fr); gap: 14px 12px; } }
 @media (max-width: 760px) { footer .smap { grid-template-columns: repeat(2, 1fr); gap: 12px 8px; } }
+
+/* 분야·세부 항목 페이지 상단 분야 이동줄: 탭 + 지금 분야 묶음(한 줄씩), PC 는 탭에 올리면 그 분야 목록이 겹쳐 펼침 (2026-12-09) */
+.f-nav { background: var(--white); border-bottom: 1px solid var(--line); }
+.f-nav .wrap { position: relative; }
+.f-nav .fn-tabs { display: flex; flex-wrap: wrap; align-items: center; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.f-nav .fn-tabs::-webkit-scrollbar { display: none; }
+.f-nav .fn-tabs b { flex: none; padding: 18px 20px 18px 0; font-size: 14px; font-weight: 800; color: var(--red); }
+.f-nav .fn-tabs a { flex: none; padding: 18px 13px 15px; font-size: 15px; font-weight: 600; color: #555; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; transition: color .2s, border-color .2s; }
+.f-nav .fn-tabs a:hover { color: var(--ink); border-bottom-color: #c9ced8; }
+.f-nav .fn-tabs a.on { color: var(--ink); font-weight: 800; border-bottom-color: var(--red); }
+.f-nav .fn-tabs a.all { margin-left: auto; padding-right: 0; font-size: 13px; color: var(--gray); border-bottom: 0; }
+.f-nav .pans { position: relative; }
+.f-nav .pan { display: none; padding: 14px 0 12px; }
+.f-nav .pan.on { display: block; }
+.f-nav .pan.peek { display: block; position: absolute; left: -24px; right: -24px; top: 0; z-index: 30; padding: 14px 24px 12px; background: var(--white); border-radius: 0 0 14px 14px; box-shadow: 0 22px 44px rgba(20,30,60,.16); }
+.f-nav .col { display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 9px 0; border-bottom: 1px dashed #e3e5ea; }
+.f-nav .col:last-child { border-bottom: 0; }
+.f-nav .col b { font-size: 14px; font-weight: 800; padding-top: 2px; }
+.f-nav .col div { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.f-nav .col a, .f-nav .col span { font-size: 14px; line-height: 1.7; color: #555; }
+.f-nav .col a[href]:hover { color: var(--red); text-decoration: underline; }
+.f-nav .col a.on { color: var(--red); font-weight: 800; }
+@media (max-width: 860px) {
+  .f-nav .fn-tabs { flex-wrap: nowrap; } .f-nav .fn-tabs b { padding-right: 10px; } .f-nav .fn-tabs a { padding: 15px 10px 12px; font-size: 14px; }
+  .f-nav .col { grid-template-columns: 1fr; gap: 4px; } .f-nav .col div { gap: 2px 14px; } .f-nav .col a, .f-nav .col span { font-size: 13.5px; }
+}
