@@ -206,8 +206,9 @@ FIELDS = json.load(open(os.path.join(R, "..", "src", "fields.json"), encoding="u
 FBY = {d["slug"]: d for d in FIELDS}
 nm_of = lambda ko: ko.replace("소송", "").replace(" 및 이혼", "·이혼")
 SMAP = ('    <nav class="smap" aria-label="전체 분야"><a class="h main" href="./">로펌 알엠 대표사이트</a>'
-        + "".join(f'<a class="h" href="{GK[ko]}/index.html">{nm_of(ko)}센터</a>' + "".join(f'<a href="{page(it)}">{it}</a>' for it in items) for en, ko, href, ico, items in AREAS)
-        + '<a class="h" href="profile.html">대표변호사</a><a class="h" href="cases.html">업무사례</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a></nav>' + NL)
+        + '<a class="h" href="profile.html">대표변호사</a><a class="h" href="cases.html">업무사례</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a>'
+        + "".join(f'<a class="h{" c1" if i == 0 else ""}" href="{GK[ko]}/index.html">{nm_of(ko)}센터</a>' + "".join(f'<a href="{page(it)}">{it}</a>' for it in items) for i, (en, ko, href, ico, items) in enumerate(AREAS))
+        + '</nav>' + NL)
 # 업무분야 목록 (의뢰인 문서 '알엠 업무분야.docx' → src/areas.json): 센터 → 분야(28) → 묶음(펼침 상자) → 세부 항목. 세부 항목은 그 분야 상세 페이지로
 SUBS = dict(zip([it for *_, items in AREAS for it in items], json.load(open(os.path.join(R, "..", "src", "areas.json"), encoding="utf-8"))))
 assert len(SUBS) == 28
@@ -386,7 +387,7 @@ wr("profile.html", p)
 # 형식은 programmatic-seo §5-1~5-4 (h1 수식어, title 40자, description 45~80자, 핵심 요약 + 번호 절 6 + FAQ 4, 최종 수정일)
 # 구성은 대륜 업무분야 페이지 참고: 목차, 번호 소제목, 강점, 상담 예약 버튼, 관련 업무분야
 import html as H
-UPDATED = "2026-11-25"  # 상세 페이지 본문·title 을 바꾼 날로 올린다
+UPDATED = "2026-12-09"  # 상세 페이지 본문·title 을 바꾼 날로 올린다
 assert len(FBY) == len(SLUG) == 28 and set(FBY) == set(SLUG.values()), set(SLUG.values()) ^ set(FBY)
 GROUPS = [(en, ko, [SLUG[it] for it in items]) for en, ko, href, ico, items in AREAS]
 STR = [("대표변호사 직접 수행", "상담부터 서면 작성, 법정 출석까지 사무장이 아닌 대표변호사가 맡습니다."),
@@ -426,10 +427,7 @@ def fpage(d):
     body = "".join(f'      <section class="fs" id="s{i}"><h2><i>{i:02d}</i>{amp(x["h2"])}</h2>{blocks(x)}</section>' + NL for i, x in enumerate(secs, 1))
     facts = "".join(f"<div><dt>{amp(k)}</dt><dd>{amp(v)}</dd></div>" for k, v in d["facts"])
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{amp(q["q"])}</summary><p>{amp(q["a"])}</p></details>' for i, q in enumerate(d["faq"]))
-    same = [x for x in slugs if x != d["slug"]]
-    rel1 = "".join(f'<a href="practice-{x}.html"><small>{gko}</small>{amp(FBY[x]["item"])}</a>' for x in same)
     cat = next(((c, xs) for c, xs in SUBS[esc_(FBY[d["slug"]]["item"])] if leaf in xs), None) if leaf else None
-    if leaf: rel1 = f'<a href="practice-{d["slug"]}.html"><small>{gko}</small>{fit}</a>' + "".join(f'<a href="{lfile(x)}"><small>{fit}</small>{esc_(x)}</a>' for x in cat[1] if x in LEAF and x != leaf) + rel1
     side = f'<div class="toc sib"><b>{esc_(cat[0])}</b><ol>' + "".join(f'<li><a{" class=on" if x == leaf else f" href={chr(34)}{lfile(x)}{chr(34)}" if x in LEAF else ""}>{esc_(x)}</a></li>' for x in cat[1]) + '</ol></div>' if leaf else ""
     # 같은 센터 분야 묶음(practice.html #센터 와 같은 카드·펼침, 작게). 지금 분야·묶음은 펼쳐 두고 지금 항목 표시
     def mrow(it):
@@ -489,14 +487,13 @@ def fpage(d):
 
 <section class="f-rel">
   <div class="wrap">
-    {f'<div class="blk"><h2>{gko}, 이어서 확인할 것</h2><div class="cards">{rel1}</div></div>' if rel1 else ""}
     <div class="blk"><h2>다른 업무분야</h2><div class="cards">{rel2}<a href="practice.html"><small>PRACTICE AREAS</small>업무분야 전체 보기</a><a href="cases.html"><small>CASES</small>업무사례 보기</a></div></div>
   </div>
 </section>
 </main>
 
 """
-    wr(out, h.replace('<body class="sub">', f'<body class="sub field-page{" leaf" if leaf else ""}">', 1) + main + foot)
+    wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1) + main + foot)
 
 for d in FIELDS + LEAVES: fpage(d)
 print("built practice-*.html", len(FIELDS))
