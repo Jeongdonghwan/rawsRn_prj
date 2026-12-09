@@ -205,9 +205,9 @@ AREAS = [
 FIELDS = json.load(open(os.path.join(R, "..", "src", "fields.json"), encoding="utf-8"))
 FBY = {d["slug"]: d for d in FIELDS}
 nm_of = lambda ko: ko.replace("소송", "").replace(" 및 이혼", "·이혼")
-SMAP = ('    <nav class="smap" aria-label="전체 분야"><a class="h main" href="./">로펌 알엠 대표사이트</a>'
-        + '<a class="h" href="profile.html">대표변호사</a><a class="h" href="cases.html">업무사례</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a>'
-        + "".join(f'<a class="h{" c1" if i == 0 else ""}" href="{GK[ko]}/index.html">{nm_of(ko)}센터</a>' + "".join(f'<a href="{page(it)}">{it}</a>' for it in items) for i, (en, ko, href, ico, items) in enumerate(AREAS))
+SMAP = ('    <nav class="smap" aria-label="전체 분야"><div><a class="h main" href="./">로펌 알엠 대표사이트</a>'
+        + '<a class="h" href="profile.html">대표변호사</a><a class="h" href="cases.html">업무사례</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a></div>'
+        + "".join(f'<div><a class="h c" href="{GK[ko]}/index.html">{nm_of(ko)}센터</a>' + "".join(f'<a href="{page(it)}">{it}</a>' for it in items) + '</div>' for en, ko, href, ico, items in AREAS)
         + '</nav>' + NL)
 # 업무분야 목록 (의뢰인 문서 '알엠 업무분야.docx' → src/areas.json): 센터 → 분야(28) → 묶음(펼침 상자) → 세부 항목. 세부 항목은 그 분야 상세 페이지로
 SUBS = dict(zip([it for *_, items in AREAS for it in items], json.load(open(os.path.join(R, "..", "src", "areas.json"), encoding="utf-8"))))
@@ -485,12 +485,7 @@ def fpage(d):
 
 {mini}
 
-<section class="f-rel">
-  <div class="wrap">
-    <div class="blk"><h2>다른 업무분야</h2><div class="cards">{rel2}<a href="practice.html"><small>PRACTICE AREAS</small>업무분야 전체 보기</a><a href="cases.html"><small>CASES</small>업무사례 보기</a></div></div>
-  </div>
-</section>
-</main>
+/main>
 
 """
     wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1) + main + foot)

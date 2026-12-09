@@ -776,7 +776,6 @@ footer .smap a.h::before { content: none; }
 footer .smap a.main { background: linear-gradient(90deg, #16223f, #7f9db9); color: #fff; font-weight: 700; }
 footer .smap a.tel { background: linear-gradient(90deg, #8e2a3b, #c9a3a9); color: #fff; }
 footer .smap a:hover { background: #16223f; color: #fff; }
-@media (min-width: 1101px) { footer .smap a.c1 { break-before: column; } }  /* 첫 단: 대표사이트·대표변호사·사례·소식·상담, 기업센터부터 둘째 단 */
 @media (max-width: 1100px) { footer .smap { columns: 4; } }
 @media (max-width: 760px) { footer .smap { columns: 2; column-gap: 8px; padding-bottom: 30px; margin-bottom: 30px; } footer .smap a { font-size: 13px; margin-bottom: 6px; } }
 /* 업무분야: 센터 묶음 머리 + 분야 카드(묶음 펼침) */
@@ -873,3 +872,10 @@ footer .smap a:hover { background: #16223f; color: #fff; }
 .f-mini .one { margin-top: 8px; padding: 11px 14px; font-size: 15px; border-radius: 8px; }
 @media (max-width: 1100px) { .f-mini .grid { columns: 2; } }
 @media (max-width: 860px) { .f-mini { padding: 50px 0 10px; } .f-mini .grid { columns: 1; } .f-mini summary { padding: 11px 14px; font-size: 15px; } .f-mini .box li a { padding: 8px 0; font-size: 14px; } }
+
+/* 하단 사이트맵: 첫 단 사이트 링크, 센터마다 한 단씩 세로로 (2026-12-09) */
+footer .smap { columns: auto; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 12px; align-items: start; }
+footer .smap a.h.c { background: #16223f; color: #fff; font-weight: 700; }
+footer .smap a.h.c:hover { background: var(--red); }
+@media (max-width: 1100px) { footer .smap { grid-template-columns: repeat(4, 1fr); gap: 14px 12px; } }
+@media (max-width: 760px) { footer .smap { grid-template-columns: repeat(2, 1fr); gap: 12px 8px; } }
