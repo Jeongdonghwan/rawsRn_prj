@@ -485,7 +485,7 @@ def fpage(d):
 
 {mini}
 
-/main>
+</main>
 
 """
     wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1) + main + foot)
