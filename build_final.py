@@ -439,6 +439,15 @@ def fpage(d):
             + "".join(f'<div class="pan{" on" if it == here else ""}">{pan(it)}</div>' for it in its) + '</div></div></nav>'
             + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=n.querySelectorAll('.pan');let t;const hide=()=>P.forEach(p=>p.classList.remove('peek'));
 n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTimeout(t);hide();const p=P[a.dataset.p];if(!p.classList.contains('on'))p.classList.add('peek')});n.onmouseleave=()=>{t=setTimeout(hide,200)};n.onmouseenter=()=>clearTimeout(t)})();</script>""")
+    # B안 비교용 (2026-12-10): 기존 분야 카드 섹션을 그대로 제목 아래로. 견본 쪽만 ab-b-*.html 로 따로 씀 (noindex)
+    def mrow(it):
+        r = rows(it).replace(" reveal", "")
+        if it != here: return r
+        r = r.replace('<div class="ar">', '<div class="ar on">', 1)
+        if leaf: r = r.replace(f'<details name="pr-acc"><summary>{esc_(cat[0])}<b>', f'<details name="pr-acc" open><summary>{esc_(cat[0])}<b>', 1).replace(f' href="{lfile(leaf)}">', ' class="on" aria-current="page">', 1)
+        return r
+    mini = (f'<section class="f-areas f-mini"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><b class="t">{nm_of(gko)} 업무분야</b></div><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div><div class="grid">'
+            + "".join(mrow(it) for it in its) + '</div></div></div></section>')
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": text(q["q"]), "acceptedAnswer": {"@type": "Answer", "text": text(q["a"])}} for q in d["faq"]]},
@@ -489,6 +498,8 @@ n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTim
 
 """
     wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1) + main + foot)
+    if out in ("law-ESG경영.html", "practice-criminal.html"):  # A/B 비교 견본
+        wr("ab-b-" + out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1).replace("</head>", '<meta name="robots" content="noindex"></head>', 1) + main.replace(fnav, mini) + foot)
 
 for d in FIELDS + LEAVES: fpage(d)
 print("built practice-*.html", len(FIELDS))

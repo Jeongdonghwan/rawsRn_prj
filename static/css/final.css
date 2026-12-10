@@ -905,3 +905,5 @@ footer .smap a.h.c:hover { background: var(--red); }
   .f-nav .fn-tabs { flex-wrap: nowrap; } .f-nav .fn-tabs b { padding-right: 10px; } .f-nav .fn-tabs a { padding: 15px 10px 12px; font-size: 14px; }
   .f-nav .col { grid-template-columns: 1fr; gap: 4px; } .f-nav .col div { gap: 2px 14px; } .f-nav .col a, .f-nav .col span { font-size: 13.5px; }
 }
+.f-mini .gh .t { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
+main.field > .f-mini { padding-bottom: 40px; }
