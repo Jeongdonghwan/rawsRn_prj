@@ -433,10 +433,10 @@ def fpage(d):
     its = next(a[4] for a in AREAS if a[1] == gko); here = esc_(FBY[d["slug"]]["item"])
     lk = lambda x: f'<a class="on" aria-current="page">{esc_(x)}</a>' if x == leaf else f'<a href="{lfile(x)}">{esc_(x)}</a>' if x in LEAF else f'<span>{esc_(x)}</span>'
     pan = lambda it: "".join(f'<div class="col"><b>{esc_(c)}</b><div>' + "".join(lk(x) for x in xs) + '</div></div>' for c, xs in SUBS[it])
-    fnav = (f'<nav class="f-nav" aria-label="{nm_of(gko)} 업무분야"><div class="wrap"><div class="fn-tabs"><b>{nm_of(gko)} 업무분야</b>'
+    fnav = (f'<nav class="f-nav" aria-label="{nm_of(gko)} 업무분야"><div class="wrap"><div class="fn-head"><b>{nm_of(gko)} 업무분야</b><a class="all" href="practice.html#{GK[gko]}">전체 업무분야 →</a></div><div class="fn-tabs">'
             + "".join(f'<a href="{page(it)}" data-p="{i}"{" class=on" if it == here else ""}>{it}</a>' for i, it in enumerate(its))
-            + f'<a class="all" href="practice.html#{GK[gko]}">전체 업무분야 →</a></div><div class="pans">'
-            + "".join(f'<div class="pan{" on" if it == here else ""}">{pan(it)}</div>' for it in its) + '</div></div></nav>'
+            + '</div><div class="pans">'
+            + "".join(f'<div class="pan{" on" if it == here else ""}"><p class="pt">{it} 세부 항목</p>{pan(it)}</div>' for it in its) + '</div></div></nav>'
             + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=n.querySelectorAll('.pan');let t;const hide=()=>P.forEach(p=>p.classList.remove('peek'));
 n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTimeout(t);hide();const p=P[a.dataset.p];if(!p.classList.contains('on'))p.classList.add('peek')});n.onmouseleave=()=>{t=setTimeout(hide,200)};n.onmouseenter=()=>clearTimeout(t)})();</script>""")
     # B안 비교용 (2026-12-10): 기존 분야 카드 섹션을 그대로 제목 아래로. 견본 쪽만 ab-b-*.html 로 따로 씀 (noindex)

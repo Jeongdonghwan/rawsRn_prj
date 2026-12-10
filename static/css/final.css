@@ -907,3 +907,21 @@ footer .smap a.h.c:hover { background: var(--red); }
 }
 .f-mini .gh .t { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
 main.field > .f-mini { padding-bottom: 40px; }
+
+/* 분야 이동줄 2차 (2026-12-10): 탭이 줄바꿈돼도 목록 제목처럼 안 보이게 — 칸 고른 표 + 목록 제목 */
+.f-nav .fn-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 0 12px; }
+.f-nav .fn-head b { font-size: 14px; font-weight: 800; color: var(--red); letter-spacing: .02em; }
+.f-nav .fn-head .all { font-size: 13px; color: var(--gray); }
+.f-nav .fn-head .all:hover { color: var(--red); }
+.f-nav .fn-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; overflow: visible; border: 1px solid var(--line); border-width: 1px 0 0 1px; }
+.f-nav .fn-tabs a { display: flex; align-items: center; justify-content: center; text-align: center; padding: 13px 8px; font-size: 14.5px; white-space: normal; border: 1px solid var(--line); border-width: 0 1px 1px 0; background: #fafbfc; }
+.f-nav .fn-tabs a:hover { color: var(--ink); background: var(--white); border-bottom-color: var(--line); box-shadow: inset 0 -2px 0 #c9ced8; }
+.f-nav .fn-tabs a.on { color: var(--white); background: #16223f; border-bottom-color: #16223f; box-shadow: inset 0 -3px 0 var(--red); }
+.f-nav .pan { padding-top: 18px; }
+.f-nav .pan .pt { margin-bottom: 6px; padding-left: 10px; border-left: 3px solid var(--red); font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+.f-nav .pan.peek { top: 0; }
+@media (max-width: 860px) {
+  .f-nav .fn-head { padding: 16px 0 10px; }
+  .f-nav .fn-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; border-width: 1px 0 0 1px; }
+  .f-nav .fn-tabs a { flex: none; white-space: nowrap; padding: 11px 14px; font-size: 13.5px; }
+}
