@@ -417,7 +417,7 @@ def blocks(x):
 
 FN_AB = """<nav class="abc show"><span>업무분야</span><a data-v="a">A 탭</a><a data-v="b">B 카드</a></nav>
 <script>(()=>{const pick=v=>{document.body.dataset.fn=v;document.querySelectorAll('.abc a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));try{localStorage['rm-fn']=v}catch(e){}};
-document.querySelectorAll('.abc a').forEach(a=>a.onclick=()=>pick(a.dataset.v));let v='a';try{v=localStorage['rm-fn']||'a'}catch(e){}pick(v)})();</script>
+document.querySelectorAll('.abc a').forEach(a=>a.onclick=()=>pick(a.dataset.v));document.querySelectorAll('.fold-t').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',!b.closest('.f-mini').classList.toggle('fold')));let v='a';try{v=localStorage['rm-fn']||'a'}catch(e){}pick(v)})();</script>
 """
 def fpage(d):
     leaf, upd = d.get("name"), d.get("upd", UPDATED)
@@ -450,7 +450,7 @@ n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTim
         r = r.replace('<div class="ar">', '<div class="ar on">', 1)
         if leaf: r = r.replace(f'<details name="pr-acc"><summary>{esc_(cat[0])}<b>', f'<details name="pr-acc" open><summary>{esc_(cat[0])}<b>', 1).replace(f' href="{lfile(leaf)}">', ' class="on" aria-current="page">', 1)
         return r
-    mini = (f'<section class="f-areas f-mini"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><b class="t">{nm_of(gko)} 업무분야</b></div><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div><div class="grid">'
+    mini = (f'<section class="f-areas f-mini fold"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><b class="t">{nm_of(gko)} 업무분야</b></div><div class="acts"><button type="button" class="fold-t" aria-expanded="false"><span class="o">전체 펼치기</span><span class="c">전체 접기</span></button><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div></div><div class="grid">'
             + "".join(mrow(it) for it in its) + '</div></div></div></section>')
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)

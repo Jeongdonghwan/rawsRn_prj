@@ -927,3 +927,22 @@ main.field > .f-mini { padding-bottom: 40px; }
 }
 /* 업무분야 A/B 전환 (2026-12-10, 정해지면 삭제) */
 body[data-fn="a"] .f-mini, body[data-fn="b"] .f-nav { display: none; }
+/* B안 전체 접기·펼치기 (2026-12-10): 접힘 = 지금 분야 카드만 묶음까지, 나머지는 이름 줄만 */
+.f-mini .acts { display: flex; align-items: center; gap: 8px; }
+.f-mini .fold-t { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1.5px solid #16223f; border-radius: 999px; background: var(--white); color: #16223f; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.f-mini .fold-t::after { content: '▾'; font-size: 11px; transition: transform .2s; }
+.f-mini:not(.fold) .fold-t::after { transform: rotate(180deg); }
+.f-mini .fold-t:hover { background: #16223f; color: var(--white); }
+.f-mini.fold .fold-t .c, .f-mini:not(.fold) .fold-t .o { display: none; }
+.f-mini.fold .ar:not(.on) > :not(.top) { display: none; }
+.f-mini.fold .ar:not(.on) { padding-bottom: 16px; }
+.f-mini.fold .ar:not(.on) .top { margin-bottom: 0; }
+@media (max-width: 860px) {
+  .f-mini.fold .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .f-mini.fold .ar { margin-bottom: 0; }
+  .f-mini.fold .ar.on { grid-column: 1 / -1; }
+  .f-mini.fold .ar:not(.on) { padding: 12px; }
+  .f-mini.fold .ar:not(.on) .top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .f-mini.fold .ar:not(.on) .top h3 { font-size: 15px; }
+  .f-mini .gh { flex-wrap: wrap; }
+}
