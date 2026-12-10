@@ -946,3 +946,10 @@ body[data-fn="a"] .f-mini, body[data-fn="b"] .f-nav { display: none; }
   .f-mini.fold .ar:not(.on) .top h3 { font-size: 15px; }
   .f-mini .gh { flex-wrap: wrap; }
 }
+/* A안 접기·펼치기 (2026-12-10): 접힘 = 지금 묶음 한 줄만, 탭에 올려 겹쳐 펼친 목록(peek)은 전체 */
+.f-nav.fold .pan.on .col:not(.cur) { display: none; }
+.f-nav .fold-t { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 0 0 14px; padding: 10px; border: 1px dashed #c9ced8; border-radius: 8px; background: #fafbfc; color: #16223f; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.f-nav .fold-t::after { content: '▾'; font-size: 11px; transition: transform .2s; }
+.f-nav:not(.fold) .fold-t::after { transform: rotate(180deg); }
+.f-nav .fold-t:hover { border-style: solid; border-color: #16223f; background: var(--white); }
+.f-nav.fold .fold-t .c, .f-nav:not(.fold) .fold-t .o { display: none; }

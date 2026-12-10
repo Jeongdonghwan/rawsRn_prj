@@ -417,7 +417,7 @@ def blocks(x):
 
 FN_AB = """<nav class="abc show"><span>업무분야</span><a data-v="a">A 탭</a><a data-v="b">B 카드</a></nav>
 <script>(()=>{const pick=v=>{document.body.dataset.fn=v;document.querySelectorAll('.abc a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));try{localStorage['rm-fn']=v}catch(e){}};
-document.querySelectorAll('.abc a').forEach(a=>a.onclick=()=>pick(a.dataset.v));document.querySelectorAll('.fold-t').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',!b.closest('.f-mini').classList.toggle('fold')));let v='a';try{v=localStorage['rm-fn']||'a'}catch(e){}pick(v)})();</script>
+document.querySelectorAll('.abc a').forEach(a=>a.onclick=()=>pick(a.dataset.v));document.querySelectorAll('.fold-t').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',!b.closest('.f-mini,.f-nav').classList.toggle('fold')));let v='a';try{v=localStorage['rm-fn']||'a'}catch(e){}pick(v)})();</script>
 """
 def fpage(d):
     leaf, upd = d.get("name"), d.get("upd", UPDATED)
@@ -436,21 +436,24 @@ def fpage(d):
     # 상단 분야 이동줄 (2026-12-09): 같은 센터 분야 탭 + 지금 분야의 묶음·세부 항목. PC 는 탭에 올리면 그 분야 목록이 겹쳐 펼쳐짐
     its = next(a[4] for a in AREAS if a[1] == gko); here = esc_(FBY[d["slug"]]["item"])
     lk = lambda x: f'<a class="on" aria-current="page">{esc_(x)}</a>' if x == leaf else f'<a href="{lfile(x)}">{esc_(x)}</a>' if x in LEAF else f'<span>{esc_(x)}</span>'
-    pan = lambda it: "".join(f'<div class="col"><b>{esc_(c)}</b><div>' + "".join(lk(x) for x in xs) + '</div></div>' for c, xs in SUBS[it])
+    curc = cat[0] if leaf else SUBS[here][0][0]  # 접힘 때 보이는 묶음: 세부 항목은 그 묶음, 분야 상세는 첫 묶음
+    pan = lambda it: "".join(f'<div class="col{" cur" if it == here and c == curc else ""}"><b>{esc_(c)}</b><div>' + "".join(lk(x) for x in xs) + '</div></div>' for c, xs in SUBS[it])
     fnav = (f'<nav class="f-nav" aria-label="{nm_of(gko)} 업무분야"><div class="wrap"><div class="fn-head"><b>{nm_of(gko)} 업무분야</b><a class="all" href="practice.html#{GK[gko]}">전체 업무분야 →</a></div><div class="fn-tabs">'
             + "".join(f'<a href="{page(it)}" data-p="{i}"{" class=on" if it == here else ""}>{it}</a>' for i, it in enumerate(its))
             + '</div><div class="pans">'
-            + "".join(f'<div class="pan{" on" if it == here else ""}"><p class="pt">{it} 세부 항목</p>{pan(it)}</div>' for it in its) + '</div></div></nav>'
+            + "".join(f'<div class="pan{" on" if it == here else ""}"><p class="pt">{it} 세부 항목</p>{pan(it)}</div>' for it in its) + '</div>'
+            + (f'<button type="button" class="fold-t" aria-expanded="true"><span class="o">{here} 세부 항목 전체 보기 ({len(SUBS[here])}개 묶음)</span><span class="c">{here} 세부 항목 접기</span></button>' if len(SUBS[here]) > 1 else "")
+            + '</div></nav>'
             + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=n.querySelectorAll('.pan');let t;const hide=()=>P.forEach(p=>p.classList.remove('peek'));
 n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTimeout(t);hide();const p=P[a.dataset.p];if(!p.classList.contains('on'))p.classList.add('peek')});n.onmouseleave=()=>{t=setTimeout(hide,200)};n.onmouseenter=()=>clearTimeout(t)})();</script>""")
-    # B안 (2026-12-10): 기존 분야 카드 섹션을 그대로 제목 아래로. 하단 A/B 버튼으로 전환 — 정해지면 한쪽 삭제
+    # B안 (2026-12-10, 처음엔 펼침·버튼으로 접기): 기존 분야 카드 섹션을 그대로 제목 아래로. 하단 A/B 버튼으로 전환 — 정해지면 한쪽 삭제
     def mrow(it):
         r = rows(it).replace(" reveal", "")
         if it != here: return r
         r = r.replace('<div class="ar">', '<div class="ar on">', 1)
         if leaf: r = r.replace(f'<details name="pr-acc"><summary>{esc_(cat[0])}<b>', f'<details name="pr-acc" open><summary>{esc_(cat[0])}<b>', 1).replace(f' href="{lfile(leaf)}">', ' class="on" aria-current="page">', 1)
         return r
-    mini = (f'<section class="f-areas f-mini fold"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><b class="t">{nm_of(gko)} 업무분야</b></div><div class="acts"><button type="button" class="fold-t" aria-expanded="false"><span class="o">전체 펼치기</span><span class="c">전체 접기</span></button><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div></div><div class="grid">'
+    mini = (f'<section class="f-areas f-mini"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><b class="t">{nm_of(gko)} 업무분야</b></div><div class="acts"><button type="button" class="fold-t" aria-expanded="true"><span class="o">전체 펼치기</span><span class="c">전체 접기</span></button><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div></div><div class="grid">'
             + "".join(mrow(it) for it in its) + '</div></div></div></section>')
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)
