@@ -415,6 +415,10 @@ def blocks(x):
     img = f'<figure><img src="img/{x["img"][0]}.webp" alt="{amp(x["img"][1])}" loading="lazy"></figure>' if x.get("img") else ""
     return img + f'<p>{amp(x["p"])}</p>' + "".join(B[b[0]](b) for b in x.get("more", []))
 
+FN_AB = """<nav class="abc show"><span>업무분야</span><a data-v="a">A 탭</a><a data-v="b">B 카드</a></nav>
+<script>(()=>{const pick=v=>{document.body.dataset.fn=v;document.querySelectorAll('.abc a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));try{localStorage['rm-fn']=v}catch(e){}};
+document.querySelectorAll('.abc a').forEach(a=>a.onclick=()=>pick(a.dataset.v));let v='a';try{v=localStorage['rm-fn']||'a'}catch(e){}pick(v)})();</script>
+"""
 def fpage(d):
     leaf, upd = d.get("name"), d.get("upd", UPDATED)
     out = lfile(leaf) if leaf else f"practice-{d['slug']}.html"
@@ -439,7 +443,7 @@ def fpage(d):
             + "".join(f'<div class="pan{" on" if it == here else ""}"><p class="pt">{it} 세부 항목</p>{pan(it)}</div>' for it in its) + '</div></div></nav>'
             + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=n.querySelectorAll('.pan');let t;const hide=()=>P.forEach(p=>p.classList.remove('peek'));
 n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTimeout(t);hide();const p=P[a.dataset.p];if(!p.classList.contains('on'))p.classList.add('peek')});n.onmouseleave=()=>{t=setTimeout(hide,200)};n.onmouseenter=()=>clearTimeout(t)})();</script>""")
-    # B안 비교용 (2026-12-10): 기존 분야 카드 섹션을 그대로 제목 아래로. 견본 쪽만 ab-b-*.html 로 따로 씀 (noindex)
+    # B안 (2026-12-10): 기존 분야 카드 섹션을 그대로 제목 아래로. 하단 A/B 버튼으로 전환 — 정해지면 한쪽 삭제
     def mrow(it):
         r = rows(it).replace(" reveal", "")
         if it != here: return r
@@ -472,6 +476,7 @@ n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTim
   </div>
 </section>
 {fnav}
+{mini}
 
 <div class="wrap f-body">
   <aside class="f-side">
@@ -497,9 +502,7 @@ n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTim
 </main>
 
 """
-    wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1) + main + foot)
-    if out in ("law-ESG경영.html", "practice-criminal.html"):  # A/B 비교 견본
-        wr("ab-b-" + out, h.replace('<body class="sub">', '<body class="sub field-page leaf">', 1).replace("</head>", '<meta name="robots" content="noindex"></head>', 1) + main.replace(fnav, mini) + foot)
+    wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf" data-fn="a">', 1) + main + FN_AB + foot)
 
 for d in FIELDS + LEAVES: fpage(d)
 print("built practice-*.html", len(FIELDS))

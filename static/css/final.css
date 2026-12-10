@@ -925,3 +925,5 @@ main.field > .f-mini { padding-bottom: 40px; }
   .f-nav .fn-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; border-width: 1px 0 0 1px; }
   .f-nav .fn-tabs a { flex: none; white-space: nowrap; padding: 11px 14px; font-size: 13.5px; }
 }
+/* 업무분야 A/B 전환 (2026-12-10, 정해지면 삭제) */
+body[data-fn="a"] .f-mini, body[data-fn="b"] .f-nav { display: none; }
