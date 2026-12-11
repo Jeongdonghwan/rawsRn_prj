@@ -26,7 +26,7 @@ def gnb(s):  # 상단 메뉴·펼침 메뉴·전체 메뉴: 대표사이트 모�
     ctr = [(nm_of(ko), f"practice.html#{GK[ko]}") for en, ko, href, ico, items in AREAS]
     M = [("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("방송 · 미디어", "./#media")]),
          ("업무분야", "practice.html", ctr),
-         ("업무사례", "cases.html", [("전체 사례", "cases.html"), ("형사", "cases.html?f=형사"), ("민사", "cases.html?f=민사"), ("가사", "cases.html?f=가사")])]
+         ("업무사례", "cases.html", [("전체 사례", "cases.html")] + [(nm_of(ko), f"cases.html?f={nm_of(ko)}") for en, ko, href, ico, items in AREAS])]
     A = [("사무소 소개", [("대표변호사", "profile.html"), ("방송 · 미디어", "./#media"), ("오시는 길", "./#location")]), ("업무분야", ctr),
          ("업무사례 · 소식", [("업무사례", "cases.html"), ("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("법률정보", "news.html?t=column")]),
          ("상담신청", [("온라인 상담 신청", "consult.html"), ("전화 상담", "tel:16447702"), ("카카오톡 상담", "#", ' class="kakao"')])]
@@ -326,7 +326,20 @@ for a, b in [('href="./#apply"', 'href="consult.html"'), ('href="./#attorney">�
 foot = re.sub(r'    <div class="top">.*?\n    </div>\n', "", foot, flags=re.S)
 head = hdr(head)
 head, foot = head.replace('href="./#practice"', 'href="practice.html"'), foot.replace('href="./#practice"', 'href="practice.html"')
-for f in ("cases.html", "news.html", "practice.html"): wr(f, hdr(rd(f)))  # 서브페이지 머리도 동일하게
+css2 = lambda s: s if "css/final.css" in s else s.replace('<link rel="stylesheet" href="css/style.css">', '<link rel="stylesheet" href="css/style.css">' + NL + '<link rel="stylesheet" href="css/final.css">', 1)  # 하단 사이트맵·빠른 상담 스타일
+for f in ("cases.html", "news.html", "practice.html"): wr(f, css2(hdr(rd(f))))  # 서브페이지 머리도 동일하게
+# 업무사례 분류 (2026-12-11): 센터(f) → 분야(s). 위 #filter·#sub 탭과 하단 사이트맵이 같은 분류
+cs = rd("cases.html")
+FILT = ('<nav class="tabs" id="filter">' + NL + '      <a href="?f=" data-f="">전체</a>' + "".join(f'<a href="?f={nm_of(ko)}" data-f="{nm_of(ko)}">{nm_of(ko)}</a>' for en, ko, href, ico, items in AREAS) + NL + '    </nav>'
+        + NL + '    <nav class="tabs sub" id="sub">' + "".join(f'<a href="?f={nm_of(ko)}&amp;s={it}" data-f="{nm_of(ko)}" data-s="{it}">{it}</a>' for en, ko, href, ico, items in AREAS for it in items) + '</nav>')
+cs = re.sub(r'<nav class="tabs" id="filter">.*?</nav>(\s*<nav class="tabs sub" id="sub">.*?</nav>)?', lambda m: FILT, cs, count=1, flags=re.S)
+CMAP = ('    <nav class="smap" aria-label="업무사례 분류"><div><a class="h main" href="./">로펌 알엠 대표사이트</a>'
+        + '<a class="h" href="cases.html">전체 업무사례</a><a class="h" href="profile.html">대표변호사</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a></div>'
+        + "".join(f'<div><a class="h c" href="cases.html?f={nm_of(ko)}">{nm_of(ko)} 사례</a>' + "".join(f'<a href="cases.html?f={nm_of(ko)}&amp;s={it}">{it}</a>' for it in items) + '</div>' for en, ko, href, ico, items in AREAS)
+        + '</nav>' + NL)
+wr("cases.html", hdr(cs))
+cs = re.sub(r'    <nav class="smap".*?</nav>' + NL, lambda m: CMAP, rd("cases.html"), count=1, flags=re.S)
+open(os.path.join(R, "cases.html"), "w", encoding="utf-8").write(cs)
 # 업무분야 페이지: 상단 소개 아래에 분야별 세부 목록 (다시 실행해도 한 번만 들어가게 표시 주석 사이를 교체)
 pr = re.sub(r'<!-- 업무분야 세부 -->.*?<!-- /업무분야 세부 -->' + NL, '', rd("practice.html"), flags=re.S)
 pr = re.sub(r'<div class="wrap areas">.*?</div>\s*</div>\s*', '', pr, flags=re.S)  # 예전 4분야(개인회생 포함) 옆 메뉴·빈 목록 제거
@@ -564,8 +577,8 @@ const r=g.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)scrollTo({top
 g.querySelectorAll(':scope>a[data-bx]').forEach(c=>c.onclick=e=>{e.preventDefault();open(c)});addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
     steps = "".join(f'<li class="reveal"><i>{i:02d}</i><h3>{amp(x["t"])}</h3><p>{amp(x["p"])}</p></li>' for i, x in enumerate(d["steps"]["items"], 1))
     ask = "".join(f'<details class="reveal"><summary>{amp(x["q"])}</summary><p>{amp(x["a"])}</p></details>' for x in d["ask"]["items"] + d["faq"])
-    cases = "".join(f'<a class="case reveal{dl(i, 2)}" href="#consult"><div class="meta"><span class="area">{amp(c["tag"])}</span><time>예시</time></div><h3>{amp(c["title"])}</h3><p>{amp(c["summary"])}</p><div class="foot"><b>결과 · {amp(c["result"])}</b></div></a>' for i, c in enumerate(d["cases"]))
-    revs = "".join(f'<a class="r reveal{dl(i, 2)}" href="#consult"><div class="pic"><img src="img/{STORY[(i + gi) % 4]}.webp" alt="" loading="lazy"></div><div class="body"><h3>{amp(r["title"])}</h3><p>{amp(r["text"])}</p><div class="star">★★★★★<small>{amp(r["tag"])} · {amp(r["name"])}</small></div></div></a>' for i, r in enumerate(d["reviews"]))
+    cases = "".join(f'<a class="case reveal{dl(i, 2)}" href="cases.html?f={nm_of(gko)}"><div class="meta"><span class="area">{amp(c["tag"])}</span><time>예시</time></div><h3>{amp(c["title"])}</h3><p>{amp(c["summary"])}</p><div class="foot"><b>결과 · {amp(c["result"])}</b></div></a>' for i, c in enumerate(d["cases"]))
+    revs = "".join(f'<a class="r reveal{dl(i, 2)}" href="cases.html?f={nm_of(gko)}"><div class="pic"><img src="img/{STORY[(i + gi) % 4]}.webp" alt="" loading="lazy"></div><div class="body"><h3>{amp(r["title"])}</h3><p>{amp(r["text"])}</p><div class="star">★★★★★<small>{amp(r["tag"])} · {amp(r["name"])}</small></div></div></a>' for i, r in enumerate(d["reviews"]))
     # 상단 메뉴 5개 + 올리면 펼쳐지는 하위 메뉴 (main.js 가 열 위치를 메뉴 글자에 맞춤)
     M = [("센터 소개", "#intro", [("센터 소개", "#intro"), ("진행 단계", "#why"), ("상담 절차", "#steps"), ("오시는 길", "#location"), ("알엠 홈", "./")]),
          ("업무사례", "#cases", [(f"{name} 업무사례", "#cases"), ("의뢰인 이야기", "#reviews"), ("자주 묻는 질문", "#ask"), ("전체 사례", "cases.html")]),

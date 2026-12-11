@@ -909,3 +909,9 @@ footer .smap a.h.c:hover { background: var(--red); }
 .g-bento .fs .grps a, .g-bento .fs .grps span { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,.85); }
 .g-bento .fs .grps a:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 860px) { .g-bento .fs .fsin { padding: 56px 18px 24px; } .g-bento .fs .grps { grid-template-columns: 1fr; } }
+/* 업무사례: 센터 탭 아래 분야 탭 (2026-12-11) */
+#sub { margin-top: 10px; flex-wrap: wrap; gap: 6px 4px; border: 0; }
+#sub a { font-size: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--gray); }
+#sub a.on, #sub a:hover { border-color: #16223f; color: #16223f; font-weight: 700; }
+#sub[hidden], #sub a[hidden] { display: none; }
+.a-가사·이혼 { background: #8a7a52 !important; } .a-기업 { background: #16223f !important; } .a-행정 { background: #4a5a6a !important; } .a-노무 { background: #6a4a3a !important; }
