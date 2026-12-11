@@ -597,11 +597,10 @@ def gpage(k):
     h1 = "".join(f'<span class="ln"><span>{amp(x)}</span></span>' for x in d["hero"]["h1"].split("<br>"))
     dl = lambda i, n: " d1" if i % n == 1 else " d2" if i % n == 2 else ""
     cards = "".join(f'<a class="card bg reveal{dl(i, 3)}" href="practice-{x}.html" data-bx="{x}"><img src="img/{ITIMG[x]}.webp" alt="" loading="lazy"><div class="t"><h3>{amp(FBY[x]["item"])}</h3><p>{amp(FBY[x]["h1sub"])}</p></div></a>' for i, x in enumerate(items))
-    # 분야 카드: 마우스를 올리면(PC)·누르면(모바일) 카드 영역 전체로 커지며 그 분야 묶음·세부 항목이 나옴 (메인 c-bento 와 같은 효과, 여기는 클릭) 2026-12-11
-    lk = lambda n: f'<a href="{lfile(n)}">{esc_(n)}</a>' if n in LEAF else f'<span>{esc_(n)}</span>'
-    cards += "".join(f'<template id="bx-{x}"><small>{en}</small><h3><a href="practice-{x}.html">{amp(FBY[x]["item"])}<span class="to">분야 상세 →</span></a></h3><p>{amp(FBY[x]["h1sub"])}</p><div class="grps">'
-                     + "".join(f'<div><b>{esc_(c)}</b><ul>' + "".join(f"<li>{lk(n)}</li>" for n in xs) + '</ul></div>' if xs else f'<div><b>{esc_(c)}</b></div>' for c, xs in SUBS[esc_(FBY[x]["item"])])
-                     + '</div></template>' for x in items)
+    # 분야 카드: 마우스를 올리면(PC)·누르면(모바일) 카드 영역 전체로 커지며 그 분야 묶음(상위 메뉴)만 버튼으로 — 메인 c-bento 와 같은 모양 (2026-12-11)
+    cards += "".join(f'<template id="bx-{x}"><small>{en}</small><h3><a href="practice-{x}.html">{amp(FBY[x]["item"])}<span class="to">분야 상세 →</span></a></h3><p>{amp(FBY[x]["h1sub"])}</p><ul class="subs">'
+                     + "".join(f'<li><a href="practice-{x}.html">{esc_(c)}</a></li>' for c, xs in SUBS[esc_(FBY[x]["item"])])
+                     + '</ul></template>' for x in items)
     cards += """<script>(()=>{const g=document.currentScript.closest('.grid'),hv=matchMedia('(hover:hover)').matches;let cur;
 const px=c=>({top:c.offsetTop+'px',left:c.offsetLeft+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'});
 const close=()=>{if(!cur)return;const o=cur,c=o.card;cur=null;o.classList.remove('on');c.dataset.lock=1;Object.assign(o.style,px(c));setTimeout(()=>{o.remove();if(!c.matches(':hover'))delete c.dataset.lock},600)};

@@ -902,13 +902,6 @@ footer .smap a.h.c:hover { background: var(--red); }
 .g-bento .fs .fsin { height: 100%; overflow-y: auto; max-width: 1100px; padding-top: 48px; }
 .g-bento .fs h3 { font-size: clamp(32px, 3.6vw, 52px); }
 .g-bento .fs p { margin: 12px 0 24px; }
-.g-bento .fs .grps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.g-bento .fs .grps > div { padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,.1); backdrop-filter: blur(2px); }
-.g-bento .fs .grps b { display: block; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.25); font-size: 15px; font-weight: 800; }
-.g-bento .fs .grps ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.g-bento .fs .grps a, .g-bento .fs .grps span { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,.85); }
-.g-bento .fs .grps a:hover { color: #fff; text-decoration: underline; }
-@media (max-width: 860px) { .g-bento .fs .fsin { padding: 56px 18px 24px; } .g-bento .fs .grps { grid-template-columns: 1fr; } }
 /* 업무사례: 센터 탭 아래 분야 탭 (2026-12-11) */
 #sub { margin-top: 10px; flex-wrap: wrap; gap: 6px 4px; border: 0; }
 #sub a { font-size: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--gray); }
