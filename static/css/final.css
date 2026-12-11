@@ -923,3 +923,14 @@ header.gnb.open .mega { max-height: 400px; }
 .f-nav.cf .pan a.on { color: var(--red); font-weight: 800; }
 @media (hover: hover) and (min-width: 861px) { #sub { display: none !important; } }
 @media (max-width: 860px) { .f-nav.cf .fn-tabs { display: flex; } }
+/* 센터 페이지 분야 카드: 메인 카드 섹션과 같은 높이(884px)로, 카드 수별 배치 (2026-12-11) */
+@media (min-width: 861px) {
+  .final .g-bento .grid { height: 884px; grid-auto-rows: 1fr; }
+  .final .g-bento .card.bg, .final .g-bento .grid.n2 .card.bg { min-height: 0; height: 100%; }
+  .final .g-bento .grid.n2 { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr; }
+  .final .g-bento .grid.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+  .final .g-bento .grid.n3 > a:first-child { grid-row: span 2; }
+  .final .g-bento .grid.n4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; }
+  .final .g-bento .grid.n6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+  .final .g-bento .grid.n12 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+}
