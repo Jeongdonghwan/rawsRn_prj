@@ -918,3 +918,7 @@ footer .smap a.h.c:hover { background: var(--red); }
 /* 펼침 메뉴: 업무사례 7줄(전체+6개 센터)이 잘리지 않게 높이 늘림 (2026-12-11) */
 .mega .cols { height: 330px; }
 header.gnb.open .mega { max-height: 400px; }
+/* 센터에서 누른 사례 표시 (2026-12-11) */
+#cases .case.hit { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,30,50,.15); }
+/* 전체 메뉴: 사무소·업무분야·업무사례·소식·상담 5칸 (2026-12-11) */
+@media (min-width: 1101px) { #allmenu .cols { grid-template-columns: repeat(5, 1fr); gap: 32px; } }

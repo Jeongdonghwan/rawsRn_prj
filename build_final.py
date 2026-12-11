@@ -28,7 +28,7 @@ def gnb(s):  # 상단 메뉴·펼침 메뉴·전체 메뉴: 대표사이트 모�
          ("업무분야", "practice.html", ctr),
          ("업무사례", "cases.html", [("전체 사례", "cases.html")] + [(nm_of(ko), f"cases.html?f={nm_of(ko)}") for en, ko, href, ico, items in AREAS])]
     A = [("사무소 소개", [("대표변호사", "profile.html"), ("방송 · 미디어", "./#media"), ("오시는 길", "./#location")]), ("업무분야", ctr),
-         ("업무사례 · 소식", [("업무사례", "cases.html"), ("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("법률정보", "news.html?t=column")]),
+         ("업무사례", M[2][2]), ("소식 · 자료", [("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("법률정보", "news.html?t=column")]),
          ("상담신청", [("온라인 상담 신청", "consult.html"), ("전화 상담", "tel:16447702"), ("카카오톡 상담", "#", ' class="kakao"')])]
     for pat, rep in [(r'<nav class="menu">.*?</nav>', '<nav class="menu">' + "".join(f'<a href="{u}">{t}</a>' for t, u, _ in M) + '</nav>'),
                      (r'(<div class="mega"[^>]*>\s*)<div class="wrap cols">.*?</div>', '<div class="wrap cols">' + "".join(f"<ul>{li(x)}</ul>" for _, _, x in M) + '</div>'),
@@ -553,6 +553,20 @@ def sect(html_, cls):  # 메인에서 섹션 하나 그대로
     a = html_.index(f'<section class="{cls}"'); return html_[a:html_.index("</section>", a) + 10]
 
 
+CJ = []
+CASEF = {  # (센터, 사례 꼬리표) → 분야 (업무사례 페이지 분야 탭용)
+    ("corporate", "기업형사"): "기업일반", ("corporate", "압수수색"): "경영법무컨설팅", ("corporate", "M&A"): "기업회생·파산·M&A",
+    ("corporate", "주주 분쟁"): "기업일반", ("corporate", "공정거래"): "공정거래", ("corporate", "횡령"): "경영법무컨설팅",
+    ("criminal", "성범죄"): "성범죄", ("criminal", "음주운전"): "음주·교통사고", ("criminal", "교통사고"): "음주·교통사고",
+    ("criminal", "마약"): "마약", ("criminal", "영장 심사"): "형사", ("criminal", "특검 사건"): "형사",
+    ("civil", "대여금"): "민사", ("civil", "임대차"): "민사", ("civil", "손해배상"): "민사", ("civil", "건설"): "건설·부동산",
+    ("civil", "부동산"): "건설·부동산", ("civil", "강제집행"): "민사",
+    ("family", "재산분할"): "이혼", ("family", "양육권"): "이혼", ("family", "위자료"): "이혼",
+    ("family", "유류분"): "상속", ("family", "한정승인"): "상속", ("family", "상속재산분할"): "상속",
+    ("admin", "영업정지"): "헌법·행정·규제개혁", ("admin", "운전면허"): "헌법·행정·규제개혁", ("admin", "학교폭력"): "학교폭력대응",
+    ("admin", "출입국"): "외국인소송", ("admin", "관세"): "국제조세·관세",
+    ("labor", "부당해고"): "노동·산재", ("labor", "임금체불"): "노동·산재", ("labor", "산재"): "노동·산재",
+    ("labor", "징계해고"): "노동·산재", ("labor", "중대재해"): "중대재해", ("labor", "노무 자문"): "노동·산재"}
 def gpage(k):
     d = GROUPS_D[k]; gi = GKEY.index(k); en, gko, slugs = GROUPS[gi]
     items = slugs + EXTRA.get(k, [])
@@ -577,7 +591,10 @@ if(!hv){const r=g.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)scrol
 g.querySelectorAll(':scope>a[data-bx]').forEach(c=>{let t;c.onclick=e=>{e.preventDefault();open(c)};if(hv){c.onmouseenter=()=>{if(c.dataset.lock)return;clearTimeout(t);t=setTimeout(()=>open(c),280)};c.onmouseleave=()=>{clearTimeout(t);if(!cur)delete c.dataset.lock}}});addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
     steps = "".join(f'<li class="reveal"><i>{i:02d}</i><h3>{amp(x["t"])}</h3><p>{amp(x["p"])}</p></li>' for i, x in enumerate(d["steps"]["items"], 1))
     ask = "".join(f'<details class="reveal"><summary>{amp(x["q"])}</summary><p>{amp(x["a"])}</p></details>' for x in d["ask"]["items"] + d["faq"])
-    cases = "".join(f'<a class="case reveal{dl(i, 2)}" href="cases.html?f={nm_of(gko)}"><div class="meta"><span class="area">{amp(c["tag"])}</span><time>예시</time></div><h3>{amp(c["title"])}</h3><p>{amp(c["summary"])}</p><div class="foot"><b>결과 · {amp(c["result"])}</b></div></a>' for i, c in enumerate(d["cases"]))
+    for i, c in enumerate(d["cases"]):  # 센터 사례 → 업무사례 페이지(cases.json)에도 같은 사례로
+        fld = CASEF[(k, c["tag"])]; assert esc_(fld) in next(a[4] for a in AREAS if a[1] == gko), fld
+        CJ.append({"id": 100 + gi * 10 + i, "area": nm_of(gko), "field": fld, "date": "예시", "title": c["title"], "summary": c["summary"], "result": c["result"], "tags": [c["tag"]]})
+    cases = "".join(f'<a class="case reveal{dl(i, 2)}" href="cases.html?f={nm_of(gko)}#case-{100 + gi * 10 + i}"><div class="meta"><span class="area">{amp(c["tag"])}</span><time>예시</time></div><h3>{amp(c["title"])}</h3><p>{amp(c["summary"])}</p><div class="foot"><b>결과 · {amp(c["result"])}</b></div></a>' for i, c in enumerate(d["cases"]))
     revs = "".join(f'<a class="r reveal{dl(i, 2)}" href="cases.html?f={nm_of(gko)}"><div class="pic"><img src="img/{STORY[(i + gi) % 4]}.webp" alt="" loading="lazy"></div><div class="body"><h3>{amp(r["title"])}</h3><p>{amp(r["text"])}</p><div class="star">★★★★★<small>{amp(r["tag"])} · {amp(r["name"])}</small></div></div></a>' for i, r in enumerate(d["reviews"]))
     # 상단 메뉴 5개 + 올리면 펼쳐지는 하위 메뉴 (main.js 가 열 위치를 메뉴 글자에 맞춤)
     M = [("센터 소개", "#intro", [("센터 소개", "#intro"), ("진행 단계", "#why"), ("상담 절차", "#steps"), ("오시는 길", "#location"), ("알엠 홈", "./")]),
@@ -658,7 +675,7 @@ g.querySelectorAll(':scope>a[data-bx]').forEach(c=>{let t;c.onclick=e=>{e.preven
 
   <section class="sec cases-home" id="cases">
     <div class="wrap">
-      <div class="sec-head reveal"><div class="row"><div><h2>{name} 업무사례</h2><p>사건 유형별 진행 사례 (예시 문구)</p></div><a class="pill sm arrow" href="cases.html">사례 더보기</a></div></div>
+      <div class="sec-head reveal"><div class="row"><div><h2>{name} 업무사례</h2><p>사건 유형별 진행 사례 (예시 문구)</p></div><a class="pill sm arrow" href="cases.html?f={nm_of(gko)}">사례 더보기</a></div></div>
       <div class="cases">{cases}</div>
       <div class="c-rev sub" id="reviews">
         <div class="head"><h2>의뢰인 이야기</h2><p>직접 상담하고 진행한 분들의 말 (예시 문구)</p></div>
@@ -677,5 +694,8 @@ g.querySelectorAll(':scope>a[data-bx]').forEach(c=>{let t;c.onclick=e=>{e.preven
     open(os.path.join(R, k, "index.html"), "w", encoding="utf-8").write(to_root(fmap(h + body + t)))
 
 for k in GKEY: gpage(k)
+# 업무사례 데이터: 기본 사례(id < 100) + 센터 사례(id 100~)
+cp = os.path.join(R, "data", "cases.json")
+json.dump([c for c in json.load(open(cp, encoding="utf-8")) if c["id"] < 100] + CJ, open(cp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print("built center pages", len(GKEY))
 
