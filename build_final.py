@@ -712,7 +712,7 @@ g.querySelectorAll(':scope>a[data-bx]').forEach(c=>{let t;c.onclick=e=>{e.preven
   {sect(P, "sec apply loc")}
 """
     os.makedirs(os.path.join(R, k), exist_ok=True)
-    open(os.path.join(R, k, "index.html"), "w", encoding="utf-8").write(to_root(fmap(h + body + t)))
+    open(os.path.join(R, k, "index.html"), "w", encoding="utf-8").write(to_root(fmap(quick(h + body + t))))  # 우측 빠른 상담도 대표사이트와 같게
 
 for k in GKEY: gpage(k)
 # 업무사례 데이터: 기본 사례(id < 100) + 센터 사례(id 100~)
