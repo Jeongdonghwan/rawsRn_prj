@@ -18,17 +18,18 @@ def quick(s):  # 우측 플로팅: 전화(번호) + 카톡·간편상담 + TOP. 
     return s if i < 0 else s[:i] + QUICK + s[j:]
 def fmap(s):  # 하단 사이트맵(센터·세부 분야 전체). 모든 페이지 공통, 다시 실행해도 한 번만
     s = re.sub(r'    <nav class="smap".*?</nav>\n', "", s, flags=re.S)
+    s = re.sub(r'\s*<div class="sns">.*?</div>', "", s, count=1, flags=re.S)  # 하단 TALK 원 삭제 (2026-12-11)
     s = re.sub(r'    <div class="top">\s*<div class="ctas">.*?\n    </div>\n', "", s, flags=re.S)
     a = s.index('<div class="wrap">', s.index("<footer>")) + 19
     return s[:a] + SMAP + s[a:]
 def gnb(s):  # 상단 메뉴·펼침 메뉴·전체 메뉴: 대표사이트 모든 페이지 공통 (업무분야 = 6개 센터)
     li = lambda xs: "".join(f'<li><a href="{u}"{"".join(c)}>{t}</a></li>' for t, u, *c in xs)
-    ctr = [(nm_of(ko), f"practice.html#{GK[ko]}") for en, ko, href, ico, items in AREAS]
-    M = [("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("방송 · 미디어", "./#media")]),
+    ctr = [(nm_of(ko), f"{GK[ko]}/index.html") for en, ko, href, ico, items in AREAS]  # 업무분야 → 각 센터
+    M = [("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("주요 경력", "career.html"), ("오시는 길", "location.html")]),
          ("업무분야", "practice.html", ctr),
-         ("업무사례", "cases.html", [("전체 사례", "cases.html")] + [(nm_of(ko), f"cases.html?f={nm_of(ko)}") for en, ko, href, ico, items in AREAS])]
-    A = [("사무소 소개", [("대표변호사", "profile.html"), ("방송 · 미디어", "./#media"), ("오시는 길", "./#location")]), ("업무분야", ctr),
-         ("업무사례", M[2][2]), ("소식 · 자료", [("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("법률정보", "news.html?t=column")]),
+         ("업무사례", "cases.html", [("전체 사례", "cases.html"), ("법률정보", "news.html?t=column")])]
+    A = [("대표변호사", M[0][2]), ("업무분야", ctr),
+         ("업무사례", M[2][2]), ("소식 · 자료", [("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("방송 · 미디어", "./#media")]),
          ("상담신청", [("온라인 상담 신청", "consult.html"), ("전화 상담", "tel:16447702"), ("카카오톡 상담", "#", ' class="kakao"')])]
     for pat, rep in [(r'<nav class="menu">.*?</nav>', '<nav class="menu">' + "".join(f'<a href="{u}">{t}</a>' for t, u, _ in M) + '</nav>'),
                      (r'(<div class="mega"[^>]*>\s*)<div class="wrap cols">.*?</div>', '<div class="wrap cols">' + "".join(f"<ul>{li(x)}</ul>" for _, _, x in M) + '</div>'),
@@ -385,15 +386,25 @@ sub("consult.html", "상담 신청", "로펌 알엠 법률사무소 온라인 �
 
 # 약력 페이지: 메인과 같은 2단(글 + 발자취 표), 아래에 사진 3장 (상담실 사진 자리에)
 wide = re.search(r'      <div class="wide reveal">.*?</div>\n      </div>\n', greet, re.S).group(0)
-pg = greet.replace(career, re.sub(r'\n          <p style="margin-top:32px">.*?</p>', "", histblk)).replace(wide, '      <div class="b-hist pics">' + strip + '</div>\n')
+pg = greet.replace(career, "").replace(wide, '      <div class="b-hist pics">' + strip + '</div>\n')  # 인사글·소개 (발자취는 career.html)
 pg = pg.replace('<section class="b-greet" id="attorney">', '<section class="b-greet" id="attorney" style="padding-top:40px">')
-assert strip in pg and cols in pg
+assert strip in pg
 sub("profile.html", "대표변호사", "로펌 알엠 법률사무소 대표변호사 변환봉 약력. 사법시험 합격, 前 서울지방변호사회 사무총장, 로스쿨 출강, 상장기업 법률자문, 특검 사건 변호.",
     "PROFILE", "대표변호사 변환봉", "사법시험을 거쳐 변호사가 된 뒤 서울지방변호사회 사무총장, 로스쿨 출강, 상장기업 법률자문과 특검 사건 변호를 두루 경험했습니다.",
     pg, css='\n<link rel="stylesheet" href="css/b.css">\n<link rel="stylesheet" href="css/final.css">')
 p = rd("profile.html").replace('<body class="sub">', '<body class="sub final">', 1)
 p = newimg(p, [("img/s-lecture.", "library-book"), ("img/s-assembly.", "defense-seat"), ("img/s-library.", "bookshelf")])
 wr("profile.html", p)
+BCSS = '\n<link rel="stylesheet" href="css/b.css">\n<link rel="stylesheet" href="css/final.css">'
+sub("career.html", "주요 경력", "로펌 알엠 법률사무소 대표변호사 변환봉 주요 경력. 사법시험 합격, 前 서울지방변호사회 사무총장, 로스쿨 출강, 상장기업 자문, 특검 사건 변호, 방송 출연.",
+    "CAREER", "주요 경력", "변환봉 대표변호사의 학력·자격과 변호사회·강의·기업 자문·형사 변론·방송 이력입니다.",
+    hist.replace('<section class="b-hist"', '<section class="b-hist" style="padding-top:40px"', 1), css=BCSS)
+wr("career.html", rd("career.html").replace('<body class="sub">', '<body class="sub final">', 1))
+locb = re.search(r'<div class="reveal d1" id="location">.*?<div class="maps">.*?</div>\s*</div>', P, re.S).group(0)
+sub("location.html", "오시는 길", "로펌 알엠 법률사무소 오시는 길. 경기도 성남시 수정구 위례광장로 322, 212호(창곡동, 아이플렉스). 상담 1644-7702, 24시간 접수.",
+    "LOCATION", "오시는 길", "성남 위례 아이플렉스 212호에 있습니다. 방문 상담은 미리 연락 주시면 시간을 맞춰 드립니다.",
+    '<section class="sec apply loc only" id="visit" style="padding-top:40px">\n  <div class="wrap">\n    ' + locb + '\n  </div>\n</section>', css=BCSS)
+wr("location.html", rd("location.html").replace('<body class="sub">', '<body class="sub final">', 1))
 
 
 # ---- 업무분야 상세 페이지 28개: src/fields.json → static/practice-{slug}.html ----
@@ -600,7 +611,7 @@ g.querySelectorAll(':scope>a[data-bx]').forEach(c=>{let t;c.onclick=e=>{e.preven
     M = [("센터 소개", "#intro", [("센터 소개", "#intro"), ("진행 단계", "#why"), ("상담 절차", "#steps"), ("오시는 길", "#location"), ("알엠 홈", "./")]),
          ("업무사례", "#cases", [(f"{name} 업무사례", "#cases"), ("의뢰인 이야기", "#reviews"), ("자주 묻는 질문", "#ask"), ("전체 사례", "cases.html")]),
          ("업무분야", "#areas", [(amp(FBY[x]["item"]), f"practice-{x}.html") for x in items[:5]] + [("전체 업무분야", "practice.html")]),
-         ("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("방송 · 미디어", "#media")]),
+         ("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("주요 경력", "career.html"), ("오시는 길", "location.html")]),
          ("소식·자료", "news.html", [("언론보도", "news.html?t=press"), ("공지사항", "news.html?t=notice"), ("법률정보", "news.html?t=column")])]
     menu = '<nav class="menu">' + "".join(f'<a href="{u}">{t}</a>' for t, u, _ in M) + '</nav>'
     mega = '<div class="wrap cols">' + "".join("<ul>" + "".join(f'<li><a href="{u}">{t}</a></li>' for t, u in sub) + "</ul>" for _, _, sub in M) + '</div>'
