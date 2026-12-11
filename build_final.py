@@ -22,9 +22,9 @@ def fmap(s):  # 하단 사이트맵(센터·세부 분야 전체). 모든 페이
     a = s.index('<div class="wrap">', s.index("<footer>")) + 19
     return s[:a] + SMAP + s[a:]
 def gnb(s):  # 상단 메뉴·펼침 메뉴·전체 메뉴: 대표사이트 모든 페이지 공통 (업무분야 = 6개 센터)
-    li = lambda xs: "".join(f'<li><a href="{u}"{c}>{t}</a></li>' for t, u, *c in [x if len(x) > 2 else (*x, "") for x in xs])
+    li = lambda xs: "".join(f'<li><a href="{u}"{"".join(c)}>{t}</a></li>' for t, u, *c in xs)
     ctr = [(nm_of(ko), f"practice.html#{GK[ko]}") for en, ko, href, ico, items in AREAS]
-    M = [("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("주요 경력", "profile.html"), ("방송 · 미디어", "./#media")]),
+    M = [("대표변호사", "profile.html", [("변환봉 변호사", "profile.html"), ("방송 · 미디어", "./#media")]),
          ("업무분야", "practice.html", ctr),
          ("업무사례", "cases.html", [("전체 사례", "cases.html"), ("형사", "cases.html?f=형사"), ("민사", "cases.html?f=민사"), ("가사", "cases.html?f=가사")])]
     A = [("사무소 소개", [("대표변호사", "profile.html"), ("방송 · 미디어", "./#media"), ("오시는 길", "./#location")]), ("업무분야", ctr),
@@ -415,10 +415,6 @@ def blocks(x):
     img = f'<figure><img src="img/{x["img"][0]}.webp" alt="{amp(x["img"][1])}" loading="lazy"></figure>' if x.get("img") else ""
     return img + f'<p>{amp(x["p"])}</p>' + "".join(B[b[0]](b) for b in x.get("more", []))
 
-FN_AB = """<nav class="abc show"><span>업무분야</span><a data-v="a">A 탭</a><a data-v="b">B 카드</a></nav>
-<script>(()=>{const pick=v=>{document.body.dataset.fn=v;document.querySelectorAll('.abc a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));try{localStorage['rm-fn']=v}catch(e){}};
-document.querySelectorAll('.abc a').forEach(a=>a.onclick=()=>pick(a.dataset.v));document.querySelectorAll('.fold-t').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',!b.closest('.f-mini,.f-nav').classList.toggle('fold')));let v='a';try{v=localStorage['rm-fn']||'a'}catch(e){}pick(v)})();</script>
-"""
 def fpage(d):
     leaf, upd = d.get("name"), d.get("upd", UPDATED)
     out = lfile(leaf) if leaf else f"practice-{d['slug']}.html"
@@ -433,28 +429,17 @@ def fpage(d):
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{amp(q["q"])}</summary><p>{amp(q["a"])}</p></details>' for i, q in enumerate(d["faq"]))
     cat = next(((c, xs) for c, xs in SUBS[esc_(FBY[d["slug"]]["item"])] if leaf in xs), None) if leaf else None
     side = f'<div class="toc sib"><b>{esc_(cat[0])}</b><ol>' + "".join(f'<li><a{" class=on" if x == leaf else f" href={chr(34)}{lfile(x)}{chr(34)}" if x in LEAF else ""}>{esc_(x)}</a></li>' for x in cat[1]) + '</ol></div>' if leaf else ""
-    # 상단 분야 이동줄 (2026-12-09): 같은 센터 분야 탭 + 지금 분야의 묶음·세부 항목. PC 는 탭에 올리면 그 분야 목록이 겹쳐 펼쳐짐
+    # 상단 분야 이동줄 (2026-12-11 A안 확정): 같은 센터 분야 탭만. PC 는 탭에 올리면 그 분야 묶음·세부 항목이 겹쳐 펼쳐짐(탭·목록에서 벗어나면 닫힘)
     its = next(a[4] for a in AREAS if a[1] == gko); here = esc_(FBY[d["slug"]]["item"])
     lk = lambda x: f'<a class="on" aria-current="page">{esc_(x)}</a>' if x == leaf else f'<a href="{lfile(x)}">{esc_(x)}</a>' if x in LEAF else f'<span>{esc_(x)}</span>'
-    curc = cat[0] if leaf else SUBS[here][0][0]  # 접힘 때 보이는 묶음: 세부 항목은 그 묶음, 분야 상세는 첫 묶음
-    pan = lambda it: "".join(f'<div class="col{" cur" if it == here and c == curc else ""}"><b>{esc_(c)}</b><div>' + "".join(lk(x) for x in xs) + '</div></div>' for c, xs in SUBS[it])
+    pan = lambda it: "".join(f'<div class="col"><b>{esc_(c)}</b><div>' + "".join(lk(x) for x in xs) + '</div></div>' for c, xs in SUBS[it])
     fnav = (f'<nav class="f-nav" aria-label="{nm_of(gko)} 업무분야"><div class="wrap"><div class="fn-head"><b>{nm_of(gko)} 업무분야</b><a class="all" href="practice.html#{GK[gko]}">전체 업무분야 →</a></div><div class="fn-tabs">'
             + "".join(f'<a href="{page(it)}" data-p="{i}"{" class=on" if it == here else ""}>{it}</a>' for i, it in enumerate(its))
-            + '</div><div class="pans">'
-            + "".join(f'<div class="pan{" on" if it == here else ""}"><p class="pt">{it} 세부 항목</p>{pan(it)}</div>' for it in its) + '</div>'
-            + (f'<button type="button" class="fold-t" aria-expanded="true"><span class="o">{here} 세부 항목 전체 보기 ({len(SUBS[here])}개 묶음)</span><span class="c">{here} 세부 항목 접기</span></button>' if len(SUBS[here]) > 1 else "")
-            + '</div></nav>'
-            + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=n.querySelectorAll('.pan');let t;const hide=()=>P.forEach(p=>p.classList.remove('peek'));
-n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTimeout(t);hide();const p=P[a.dataset.p];if(!p.classList.contains('on'))p.classList.add('peek')});n.onmouseleave=()=>{t=setTimeout(hide,200)};n.onmouseenter=()=>clearTimeout(t)})();</script>""")
-    # B안 (2026-12-10, 처음엔 펼침·버튼으로 접기): 기존 분야 카드 섹션을 그대로 제목 아래로. 하단 A/B 버튼으로 전환 — 정해지면 한쪽 삭제
-    def mrow(it):
-        r = rows(it).replace(" reveal", "")
-        if it != here: return r
-        r = r.replace('<div class="ar">', '<div class="ar on">', 1)
-        if leaf: r = r.replace(f'<details name="pr-acc"><summary>{esc_(cat[0])}<b>', f'<details name="pr-acc" open><summary>{esc_(cat[0])}<b>', 1).replace(f' href="{lfile(leaf)}">', ' class="on" aria-current="page">', 1)
-        return r
-    mini = (f'<section class="f-areas f-mini"><div class="wrap box"><div class="grp"><div class="gh"><div><small>{en}</small><b class="t">{nm_of(gko)} 업무분야</b></div><div class="acts"><button type="button" class="fold-t" aria-expanded="true"><span class="o">전체 펼치기</span><span class="c">전체 접기</span></button><a class="go" href="practice.html#{GK[gko]}">업무분야 전체 →</a></div></div><div class="grid">'
-            + "".join(mrow(it) for it in its) + '</div></div></div></section>')
+            + '</div><div class="pans">' + "".join(f'<div class="pan"><p class="pt">{it} 세부 항목</p>{pan(it)}</div>' for it in its) + '</div></div></nav>'
+            + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.f-nav'),P=[...n.querySelectorAll('.pan')];let t;
+const hide=()=>P.forEach(p=>p.classList.remove('peek')),later=()=>{clearTimeout(t);t=setTimeout(hide,180)},keep=()=>clearTimeout(t);
+n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>{a.onmouseenter=()=>{keep();hide();P[a.dataset.p].classList.add('peek')};a.onmouseleave=later});
+P.forEach(p=>{p.onmouseenter=keep;p.onmouseleave=later});addEventListener('keydown',e=>{if(e.key==='Escape')hide()})})();</script>""")
     rel2 = "".join(f'<a href="{GK[x[1]]}/index.html"><small>{x[0]}</small>{x[1]} 센터</a>' for x in GROUPS if x is not g)
     strs = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in STR)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": text(q["q"]), "acceptedAnswer": {"@type": "Answer", "text": text(q["a"])}} for q in d["faq"]]},
@@ -479,7 +464,6 @@ n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTim
   </div>
 </section>
 {fnav}
-{mini}
 
 <div class="wrap f-body">
   <aside class="f-side">
@@ -505,7 +489,7 @@ n.querySelectorAll('.fn-tabs a[data-p]').forEach(a=>a.onmouseenter=()=>{clearTim
 </main>
 
 """
-    wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf" data-fn="a">', 1) + main + FN_AB + foot)
+    wr(out, h.replace('<body class="sub">', '<body class="sub field-page leaf"">', 1) + main + foot)
 
 for d in FIELDS + LEAVES: fpage(d)
 print("built practice-*.html", len(FIELDS))
@@ -564,7 +548,20 @@ def gpage(k):
     tabs = "".join(f'<a href="../{x}/index.html"{" class=on" if x == k else ""}>{GROUPS_D[x]["name"]}</a>' for x in GKEY)
     h1 = "".join(f'<span class="ln"><span>{amp(x)}</span></span>' for x in d["hero"]["h1"].split("<br>"))
     dl = lambda i, n: " d1" if i % n == 1 else " d2" if i % n == 2 else ""
-    cards = "".join(f'<a class="card bg reveal{dl(i, 3)}" href="practice-{x}.html"><img src="img/{ITIMG[x]}.webp" alt="" loading="lazy"><div class="t"><small>{i + 1:02d}</small><h3>{amp(FBY[x]["item"])}</h3><p>{amp(FBY[x]["h1sub"])}</p></div></a>' for i, x in enumerate(items))
+    cards = "".join(f'<a class="card bg reveal{dl(i, 3)}" href="practice-{x}.html" data-bx="{x}"><img src="img/{ITIMG[x]}.webp" alt="" loading="lazy"><div class="t"><h3>{amp(FBY[x]["item"])}</h3><p>{amp(FBY[x]["h1sub"])}</p></div></a>' for i, x in enumerate(items))
+    # 분야 카드: 누르면 카드 영역 전체로 커지며 그 분야 묶음·세부 항목이 나옴 (메인 c-bento 와 같은 효과, 여기는 클릭) 2026-12-11
+    lk = lambda n: f'<a href="{lfile(n)}">{esc_(n)}</a>' if n in LEAF else f'<span>{esc_(n)}</span>'
+    cards += "".join(f'<template id="bx-{x}"><small>{en}</small><h3><a href="practice-{x}.html">{amp(FBY[x]["item"])}<span class="to">분야 상세 →</span></a></h3><p>{amp(FBY[x]["h1sub"])}</p><div class="grps">'
+                     + "".join(f'<div><b>{esc_(c)}</b><ul>' + "".join(f"<li>{lk(n)}</li>" for n in xs) + '</ul></div>' if xs else f'<div><b>{esc_(c)}</b></div>' for c, xs in SUBS[esc_(FBY[x]["item"])])
+                     + '</div></template>' for x in items)
+    cards += """<script>(()=>{const g=document.currentScript.closest('.grid');let cur;
+const px=c=>({top:c.offsetTop+'px',left:c.offsetLeft+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'});
+const close=()=>{if(!cur)return;const o=cur;cur=null;o.classList.remove('on');Object.assign(o.style,px(o.card));setTimeout(()=>o.remove(),600)};
+const open=c=>{if(cur)return;const o=document.createElement('div');o.className='fs';Object.assign(o.style,px(c));o.style.backgroundImage='linear-gradient(rgba(13,22,40,.6),rgba(13,22,40,.9)),url('+c.querySelector('img').currentSrc+')';
+o.innerHTML='<button class="x" type="button" aria-label="닫기">×</button><div class="fsin">'+document.getElementById('bx-'+c.dataset.bx).innerHTML+'</div>';
+g.append(o);o.offsetHeight;o.classList.add('on');Object.assign(o.style,{top:0,left:0,width:'100%',height:'100%'});o.querySelector('.x').onclick=close;o.card=c;cur=o;
+const r=g.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)scrollTo({top:scrollY+r.top-90,behavior:'smooth'})};
+g.querySelectorAll(':scope>a[data-bx]').forEach(c=>c.onclick=e=>{e.preventDefault();open(c)});addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
     steps = "".join(f'<li class="reveal"><i>{i:02d}</i><h3>{amp(x["t"])}</h3><p>{amp(x["p"])}</p></li>' for i, x in enumerate(d["steps"]["items"], 1))
     ask = "".join(f'<details class="reveal"><summary>{amp(x["q"])}</summary><p>{amp(x["a"])}</p></details>' for x in d["ask"]["items"] + d["faq"])
     cases = "".join(f'<a class="case reveal{dl(i, 2)}" href="#consult"><div class="meta"><span class="area">{amp(c["tag"])}</span><time>예시</time></div><h3>{amp(c["title"])}</h3><p>{amp(c["summary"])}</p><div class="foot"><b>결과 · {amp(c["result"])}</b></div></a>' for i, c in enumerate(d["cases"]))
