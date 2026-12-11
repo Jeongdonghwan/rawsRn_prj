@@ -922,3 +922,11 @@ header.gnb.open .mega { max-height: 400px; }
 #cases .case.hit { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,30,50,.15); }
 /* 전체 메뉴: 사무소·업무분야·업무사례·소식·상담 5칸 (2026-12-11) */
 @media (min-width: 1101px) { #allmenu .cols { grid-template-columns: repeat(5, 1fr); gap: 32px; } }
+/* 업무사례 분류 탭: 분야 탭과 같은 모양 + PC 드롭다운 (2026-12-11) */
+.f-nav.cf { background: none; border: 0; margin-top: 36px; }
+.f-nav.cf .fn-tabs { grid-template-columns: repeat(7, 1fr); }
+.f-nav.cf .pan .col { grid-template-columns: 150px 1fr; }
+.f-nav.cf .pan .col b a { color: var(--ink); font-weight: 800; }
+.f-nav.cf .pan a.on { color: var(--red); font-weight: 800; }
+@media (hover: hover) and (min-width: 861px) { #sub { display: none !important; } }
+@media (max-width: 860px) { .f-nav.cf .fn-tabs { display: flex; } }

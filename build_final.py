@@ -331,9 +331,19 @@ css2 = lambda s: s if "css/final.css" in s else s.replace('<link rel="stylesheet
 for f in ("cases.html", "news.html", "practice.html"): wr(f, css2(hdr(rd(f))))  # 서브페이지 머리도 동일하게
 # 업무사례 분류 (2026-12-11): 센터(f) → 분야(s). 위 #filter·#sub 탭과 하단 사이트맵이 같은 분류
 cs = rd("cases.html")
-FILT = ('<nav class="tabs" id="filter">' + NL + '      <a href="?f=" data-f="">전체</a>' + "".join(f'<a href="?f={nm_of(ko)}" data-f="{nm_of(ko)}">{nm_of(ko)}</a>' for en, ko, href, ico, items in AREAS) + NL + '    </nav>'
-        + NL + '    <nav class="tabs sub" id="sub">' + "".join(f'<a href="?f={nm_of(ko)}&amp;s={it}" data-f="{nm_of(ko)}" data-s="{it}">{it}</a>' for en, ko, href, ico, items in AREAS for it in items) + '</nav>')
-cs = re.sub(r'<nav class="tabs" id="filter">.*?</nav>(\s*<nav class="tabs sub" id="sub">.*?</nav>)?', lambda m: FILT, cs, count=1, flags=re.S)
+# 업무사례 분류 탭 (2026-12-11): 세부 항목 페이지 분야 탭과 같은 모양. PC 는 센터 탭에 올리면 그 센터 분야가 겹쳐 펼침, 모바일은 아래 분야 줄(#sub)
+CTR = [(nm_of(ko), items) for en, ko, href, ico, items in AREAS]
+FILT = ('<div class="f-nav cf"><nav class="fn-tabs" id="filter"><a href="?f=" data-f="">전체</a>'
+        + "".join(f'<a href="?f={c}" data-f="{c}" data-p="{i}">{c}</a>' for i, (c, its) in enumerate(CTR)) + '</nav><div class="pans">'
+        + "".join(f'<div class="pan"><p class="pt">{c} 분야별 사례</p><div class="col"><b><a href="?f={c}" data-f="{c}" data-s="">{c} 전체</a></b><div>'
+                  + "".join(f'<a href="?f={c}&amp;s={it}" data-f="{c}" data-s="{it}">{it}</a>' for it in its) + '</div></div></div>' for c, its in CTR)
+        + '</div></div>'
+        + NL + '    <nav class="tabs sub" id="sub">' + "".join(f'<a href="?f={c}&amp;s={it}" data-f="{c}" data-s="{it}">{it}</a>' for c, its in CTR for it in its) + '</nav>'
+        + """<script>(()=>{if(!matchMedia('(hover:hover)').matches)return;const n=document.querySelector('.cf'),P=[...n.querySelectorAll('.pan')];let t;
+const hide=()=>P.forEach(p=>p.classList.remove('peek')),later=()=>{clearTimeout(t);t=setTimeout(hide,180)},keep=()=>clearTimeout(t);
+n.querySelectorAll('#filter a[data-p]').forEach(a=>{a.onmouseenter=()=>{keep();hide();P[a.dataset.p].classList.add('peek')};a.onmouseleave=later});
+n.querySelectorAll('#filter a:not([data-p])').forEach(a=>a.onmouseenter=hide);P.forEach(p=>{p.onmouseenter=keep;p.onmouseleave=later})})();</script>""")
+cs = re.sub(r'(<div class="f-nav cf">.*?</div></div>|<nav class="tabs" id="filter">.*?</nav>)\s*<nav class="tabs sub" id="sub">.*?</nav>(<script>.*?</script>)?', lambda m: FILT, cs, count=1, flags=re.S)
 CMAP = ('    <nav class="smap" aria-label="업무사례 분류"><div><a class="h main" href="./">로펌 알엠 대표사이트</a>'
         + '<a class="h" href="cases.html">전체 업무사례</a><a class="h" href="profile.html">대표변호사</a><a class="h" href="news.html">소식·자료</a><a class="h" href="consult.html">상담 신청</a><a class="h tel" href="tel:16447702">상담 전화 1644-7702</a></div>'
         + "".join(f'<div><a class="h c" href="cases.html?f={nm_of(ko)}">{nm_of(ko)} 사례</a>' + "".join(f'<a href="cases.html?f={nm_of(ko)}&amp;s={it}">{it}</a>' for it in items) + '</div>' for en, ko, href, ico, items in AREAS)
