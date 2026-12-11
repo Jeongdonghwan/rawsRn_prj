@@ -562,19 +562,19 @@ def gpage(k):
     h1 = "".join(f'<span class="ln"><span>{amp(x)}</span></span>' for x in d["hero"]["h1"].split("<br>"))
     dl = lambda i, n: " d1" if i % n == 1 else " d2" if i % n == 2 else ""
     cards = "".join(f'<a class="card bg reveal{dl(i, 3)}" href="practice-{x}.html" data-bx="{x}"><img src="img/{ITIMG[x]}.webp" alt="" loading="lazy"><div class="t"><h3>{amp(FBY[x]["item"])}</h3><p>{amp(FBY[x]["h1sub"])}</p></div></a>' for i, x in enumerate(items))
-    # 분야 카드: 누르면 카드 영역 전체로 커지며 그 분야 묶음·세부 항목이 나옴 (메인 c-bento 와 같은 효과, 여기는 클릭) 2026-12-11
+    # 분야 카드: 마우스를 올리면(PC)·누르면(모바일) 카드 영역 전체로 커지며 그 분야 묶음·세부 항목이 나옴 (메인 c-bento 와 같은 효과, 여기는 클릭) 2026-12-11
     lk = lambda n: f'<a href="{lfile(n)}">{esc_(n)}</a>' if n in LEAF else f'<span>{esc_(n)}</span>'
     cards += "".join(f'<template id="bx-{x}"><small>{en}</small><h3><a href="practice-{x}.html">{amp(FBY[x]["item"])}<span class="to">분야 상세 →</span></a></h3><p>{amp(FBY[x]["h1sub"])}</p><div class="grps">'
                      + "".join(f'<div><b>{esc_(c)}</b><ul>' + "".join(f"<li>{lk(n)}</li>" for n in xs) + '</ul></div>' if xs else f'<div><b>{esc_(c)}</b></div>' for c, xs in SUBS[esc_(FBY[x]["item"])])
                      + '</div></template>' for x in items)
-    cards += """<script>(()=>{const g=document.currentScript.closest('.grid');let cur;
+    cards += """<script>(()=>{const g=document.currentScript.closest('.grid'),hv=matchMedia('(hover:hover)').matches;let cur;
 const px=c=>({top:c.offsetTop+'px',left:c.offsetLeft+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'});
-const close=()=>{if(!cur)return;const o=cur;cur=null;o.classList.remove('on');Object.assign(o.style,px(o.card));setTimeout(()=>o.remove(),600)};
-const open=c=>{if(cur)return;const o=document.createElement('div');o.className='fs';Object.assign(o.style,px(c));o.style.backgroundImage='linear-gradient(rgba(13,22,40,.6),rgba(13,22,40,.9)),url('+c.querySelector('img').currentSrc+')';
+const close=()=>{if(!cur)return;const o=cur,c=o.card;cur=null;o.classList.remove('on');c.dataset.lock=1;Object.assign(o.style,px(c));setTimeout(()=>{o.remove();if(!c.matches(':hover'))delete c.dataset.lock},600)};
+const open=c=>{if(cur||c.dataset.lock)return;const o=document.createElement('div');o.className='fs';Object.assign(o.style,px(c));o.style.backgroundImage='linear-gradient(rgba(13,22,40,.6),rgba(13,22,40,.9)),url('+c.querySelector('img').currentSrc+')';
 o.innerHTML='<button class="x" type="button" aria-label="닫기">×</button><div class="fsin">'+document.getElementById('bx-'+c.dataset.bx).innerHTML+'</div>';
-g.append(o);o.offsetHeight;o.classList.add('on');Object.assign(o.style,{top:0,left:0,width:'100%',height:'100%'});o.querySelector('.x').onclick=close;o.card=c;cur=o;
-const r=g.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)scrollTo({top:scrollY+r.top-90,behavior:'smooth'})};
-g.querySelectorAll(':scope>a[data-bx]').forEach(c=>c.onclick=e=>{e.preventDefault();open(c)});addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
+g.append(o);o.offsetHeight;o.classList.add('on');Object.assign(o.style,{top:0,left:0,width:'100%',height:'100%'});o.querySelector('.x').onclick=close;if(hv)o.onmouseleave=close;o.card=c;cur=o;
+if(!hv){const r=g.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)scrollTo({top:scrollY+r.top-90,behavior:'smooth'})}};
+g.querySelectorAll(':scope>a[data-bx]').forEach(c=>{let t;c.onclick=e=>{e.preventDefault();open(c)};if(hv){c.onmouseenter=()=>{if(c.dataset.lock)return;clearTimeout(t);t=setTimeout(()=>open(c),280)};c.onmouseleave=()=>{clearTimeout(t);if(!cur)delete c.dataset.lock}}});addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>"""
     steps = "".join(f'<li class="reveal"><i>{i:02d}</i><h3>{amp(x["t"])}</h3><p>{amp(x["p"])}</p></li>' for i, x in enumerate(d["steps"]["items"], 1))
     ask = "".join(f'<details class="reveal"><summary>{amp(x["q"])}</summary><p>{amp(x["a"])}</p></details>' for x in d["ask"]["items"] + d["faq"])
     cases = "".join(f'<a class="case reveal{dl(i, 2)}" href="cases.html?f={nm_of(gko)}"><div class="meta"><span class="area">{amp(c["tag"])}</span><time>예시</time></div><h3>{amp(c["title"])}</h3><p>{amp(c["summary"])}</p><div class="foot"><b>결과 · {amp(c["result"])}</b></div></a>' for i, c in enumerate(d["cases"]))
